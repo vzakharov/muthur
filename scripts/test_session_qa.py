@@ -57,15 +57,19 @@ def text(value: str) -> dict:
     return {"type": "text", "text": value}
 
 
-def tool_use(name: str, **tool_input: object) -> dict:
-    return {"type": "tool_use", "id": "t", "name": name, "input": tool_input}
+def tool_use(name: str, *, call_id: str = "t", **tool_input: object) -> dict:
+    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
 
 
-TOOL_RESULT = {
-    "type": "user",
-    "timestamp": "2026-10-01T10:00:40.000Z",
-    "message": {"role": "user", "content": [{"type": "tool_result", "content": "SECRET-OUTPUT"}]},
-}
+def tool_result(call_id: str, content: object) -> dict:
+    return {
+        "type": "user",
+        "timestamp": "2026-10-01T10:00:40.000Z",
+        "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call_id, "content": content}]},
+    }
+
+
+TOOL_RESULT = tool_result("t", "SECRET-OUTPUT")
 SKILL_BODY = {
     "type": "user",
     "isMeta": True,
@@ -221,18 +225,6 @@ class Since(QaTestCase):
         self.assertEqual(result.stdout, "")
 
 
-def tool_use_id(call_id: str, name: str, **tool_input: object) -> dict:
-    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
-
-
-def tool_result(call_id: str, content: object) -> dict:
-    return {
-        "type": "user",
-        "timestamp": "2026-10-01T10:00:41.000Z",
-        "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call_id, "content": content}]},
-    }
-
-
 def artifact(text_: str, stamp: str = "2026-10-01T12:00:00.000Z") -> dict:
     return {"type": "user", "timestamp": stamp, "message": {"role": "user", "content": text_}}
 
@@ -260,7 +252,7 @@ class Drilling(QaTestCase):
         super().setUp()
         self.write(
             prompt("first"),
-            said(text("looking"), tool_use_id("toolu_1", "Bash", command="git log"), tool_use_id("toolu_2", "Read", file_path="/a")),
+            said(text("looking"), tool_use("Bash", call_id="toolu_1", command="git log"), tool_use("Read", call_id="toolu_2", file_path="/a")),
             tool_result("toolu_1", "THE LOG"),
             tool_result("toolu_2", [{"type": "text", "text": "THE FILE"}]),
             prompt("second", stamp="2026-10-01T11:00:00.000Z"),
