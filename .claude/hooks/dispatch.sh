@@ -17,8 +17,8 @@
 # anchor exactly as an undispatched registration would.
 #
 # A worktree under the anchor's own `tmp/` runs from the anchor too: it is
-# scratch borrowed for another branch's code (a desk at `tmp/desks/<slug>`, say),
-# and its hooks must find the per-session state — the keepalive lock and mail —
+# scratch borrowed for another branch's code (a desk at `tmp/desks/<slug>`,
+# say), and its hooks must find the per-session state — the keepalive lock and mail —
 # under the anchor, where the watcher started from the anchor keeps it.
 #
 # The hook is `exec`ed with the payload on stdin, so its exit code and stdout
