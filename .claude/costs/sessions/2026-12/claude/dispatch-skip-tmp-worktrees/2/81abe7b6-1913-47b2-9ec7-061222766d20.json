@@ -1,0 +1,94 @@
+{
+  "total": {
+    "inputTokens": 34,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 82103,
+    "cacheReadTokens": 2245142,
+    "outputTokens": 4558,
+    "thinkingTokens": 1074,
+    "responses": 18,
+    "costUsd": 1.1971484000000001
+  },
+  "estimate": {
+    "at": "2026-12-02T23:09:26.067Z",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "re-verifying an already attested head and merging under a gate still takes a senior's judgement of the run"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": null,
+    "endedOn": null,
+    "endedAt": null,
+    "contextTokens": null,
+    "spend": {
+      "inputTokens": 34,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 82103,
+      "cacheReadTokens": 2245142,
+      "outputTokens": 4558,
+      "thinkingTokens": 1074,
+      "responses": 18,
+      "costUsd": 1.1971484000000001
+    }
+  },
+  "sessionId": "81abe7b6-1913-47b2-9ec7-061222766d20",
+  "branch": "claude/dispatch-skip-tmp-worktrees",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "/clear",
+  "prs": [
+    283
+  ],
+  "url": "https://claude.ai/code/session_01DaohkDmG4HpxskAzeVftMg",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T23:09:04.824Z",
+  "lastResponseAt": "2026-12-02T23:15:20.438Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 34,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 82103,
+    "cacheReadTokens": 2245142,
+    "outputTokens": 4558,
+    "thinkingTokens": 1074,
+    "responses": 18,
+    "costUsd": 1.1971484000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 34,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 82103,
+      "cacheReadTokens": 2245142,
+      "outputTokens": 4558,
+      "thinkingTokens": 1074,
+      "responses": 18,
+      "costUsd": 1.1971484000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 17,
+    "matched": 17,
+    "matchedTableUsd": 1.1593,
+    "matchedEventUsd": 1.1593,
+    "unseen": {}
+  }
+}

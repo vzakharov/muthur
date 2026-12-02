@@ -16,6 +16,11 @@
 # another repository, a branch predating the hook — runs the hook from the
 # anchor exactly as an undispatched registration would.
 #
+# A worktree under the anchor's own `tmp/` runs from the anchor too: it is
+# scratch borrowed for another branch's code (a desk at `tmp/desks/<slug>`,
+# say), and its hooks must find the per-session state — the keepalive lock and
+# mail — under the anchor, where the watcher started from the anchor keeps it.
+#
 # The hook is `exec`ed with the payload on stdin, so its exit code and stdout
 # are the dispatcher's.
 
@@ -34,6 +39,7 @@ command -v jq >/dev/null && cwd="$(jq -r '.cwd // empty' <<<"$payload" 2>/dev/nu
 if [ -n "$cwd" ] && [ -d "$cwd" ]; then
   top="$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)"
   anchor_top="$(git -C "$anchor" rev-parse --show-toplevel 2>/dev/null)"
+  case "$top" in "$anchor_top"/tmp/*) top="" ;; esac
   if [ -n "$top" ] && [ -n "$anchor_top" ] && [ "$top" != "$anchor_top" ] &&
     [ "$(common_dir "$top")" = "$(common_dir "$anchor_top")" ] &&
     [ -x "$top/$hook" ]; then
