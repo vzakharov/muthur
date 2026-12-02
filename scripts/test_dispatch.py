@@ -121,6 +121,13 @@ class DispatchTest(unittest.TestCase):
         result = self.dispatch(self.other, project_dir=self.main)
         self.assertEqual(self.ran(result), ("main", str(self.main)))
 
+    def test_worktree_under_the_anchors_tmp_runs_from_the_anchor(self) -> None:
+        desk = self.main / "tmp" / "desks" / "other-branch"
+        git(self.main, "worktree", "add", "-q", "-b", "other-branch", str(desk))
+        write_probe(desk, "desk")
+        result = self.dispatch(desk / ".claude", project_dir=self.main)
+        self.assertEqual(self.ran(result), ("main", str(self.main)))
+
     def test_worktree_without_the_hook_runs_from_the_anchor(self) -> None:
         (self.worktree / HOOK).unlink()
         result = self.dispatch(self.worktree, project_dir=self.main)

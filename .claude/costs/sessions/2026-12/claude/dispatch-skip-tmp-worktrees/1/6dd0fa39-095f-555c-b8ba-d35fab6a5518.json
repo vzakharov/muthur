@@ -1,0 +1,81 @@
+{
+  "total": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 63288,
+    "cacheReadTokens": 1065994,
+    "outputTokens": 4412,
+    "thinkingTokens": 1066,
+    "responses": 11,
+    "costUsd": 0.8078348
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": ".claude/hooks/dispatch.sh",
+    "endedAt": "2026-12-02T19:36:09.611Z",
+    "contextTokens": 114519,
+    "spend": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 55422,
+      "cacheReadTokens": 726897,
+      "outputTokens": 2666,
+      "thinkingTokens": 948,
+      "responses": 8,
+      "costUsd": 0.6421434
+    }
+  },
+  "sessionId": "6dd0fa39-095f-555c-b8ba-d35fab6a5518",
+  "branch": "claude/dispatch-skip-tmp-worktrees",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "task Fix: `.claude/hooks/dispatch.sh` sends hooks into a worktree under the anchor's own `tmp/`, which breaks per-session hook state for the rc-desk. Observed i…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01DaohkDmG4HpxskAzeVftMg",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T19:35:30.742Z",
+  "lastResponseAt": "2026-12-02T19:36:23.624Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 23,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 63288,
+    "cacheReadTokens": 1065994,
+    "outputTokens": 4412,
+    "thinkingTokens": 1066,
+    "responses": 11,
+    "costUsd": 0.8078348
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 23,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 63288,
+      "cacheReadTokens": 1065994,
+      "outputTokens": 4412,
+      "thinkingTokens": 1066,
+      "responses": 11,
+      "costUsd": 0.8078348
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 11,
+    "matched": 11,
+    "matchedTableUsd": 0.8078348,
+    "matchedEventUsd": 0.8078348000000001,
+    "unseen": {}
+  }
+}
