@@ -203,7 +203,8 @@ def call(transcript: Path, call_id: str) -> str:
     used: Optional[dict] = None
     result: Optional[str] = None
     for record in iter_records(transcript):
-        content = (record.get("message") or {}).get("content")
+        message = record.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, list):
             continue
         for block in content:

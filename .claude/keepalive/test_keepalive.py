@@ -218,7 +218,6 @@ class WhenTheWatcherWakesTheSession(HookCase):
         self.assertIn("last wake (2 renewals spent)", out)
         self.assertIn("Do not start the watcher again", out)
 
-
     def test_under_the_experimental_revive_the_last_wake_points_at_it_and_commits_nothing(self) -> None:
         self.session(ago=1)
         self.wake()

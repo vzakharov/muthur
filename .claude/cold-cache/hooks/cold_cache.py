@@ -44,11 +44,11 @@ MERGE = "/merge"
 MERGE_GATE = ROOT / ".claude" / "merge-gate" / "hooks" / "merge_gate.py"
 MERGE_GATE_DECLINED = "merge_gate_declined"
 DEFAULT_MIN_USD = 0.30
+DEFAULT_MARGIN = 0.10
 # `REVIVE` in `.claude/keepalive/hooks/keepalive.py` too, the way back both
 # offer under `MUTHUR_EXPERIMENTAL_REVIVE=on`; the keepalive's tests hold the two
 # equal.
 REVIVE = "/clear, then /revive {session}"
-DEFAULT_MARGIN = 0.10
 
 # The commands a cold cache lets through: the ways on that shed context, and the
 # built-ins that make no model request over this session's context, aliases
