@@ -99,6 +99,11 @@ wrong and the totals are confidently incorrect rather than absent.
   main file alone therefore prices every delegating session short, and short in
   the one way nothing shows: the result looks exactly like a session that
   delegated nothing.
+- **After `/clear`, the cleared session's file goes on receiving the next
+  session's records**, each under the next session's `sessionId`, while that
+  session writes its own file too. A reading of the cleared file that kept them
+  would bill the next session's spend to both rows, so a main-file record whose
+  `sessionId` is not the session's is left out (`TranscriptSources.session_id`).
 - **One API response is written as several records** — one per content block, so
   a turn that thought and called two tools writes three — and each carries that
   response's _whole_ `usage`. Records are deduplicated by `message.id`; summing

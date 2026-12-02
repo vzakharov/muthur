@@ -86,6 +86,7 @@ def response(
     cwd: Optional[str] = None,
     calls: Sequence[Dict[str, Any]] = (),
     request: Optional[str] = None,
+    session: str = "sess",
 ) -> str:
     usage = {
         "input_tokens": input,
@@ -105,7 +106,7 @@ def response(
     return json.dumps(
         {
             "type": "assistant",
-            "sessionId": "sess",
+            "sessionId": session,
             "gitBranch": branch,
             "cwd": cwd,
             "timestamp": at,
@@ -159,6 +160,19 @@ def cost_state(total: float) -> str:
 
 
 class WhatAResponseCosts(unittest.TestCase):
+    def test_the_next_sessions_records_in_a_cleared_sessions_file_are_not_its_spend(self) -> None:
+        lines = [
+            prompt("mine", sessionId="sess"),
+            response(id="msg_1", output=1_000_000),
+            prompt("/revive", sessionId="next"),
+            response(id="msg_2", output=1_000_000, session="next", at="2026-03-04T06:00:00.000Z"),
+        ]
+        cost = summarise_transcript(TranscriptSources(main="\n".join(lines), session_id="sess"), PRICES, "sess")
+        self.assertEqual((cost.total.responses, cost.total.cost_usd), (1, 10))
+        self.assertEqual(cost.last_response_at, "2026-03-04T05:06:07.000Z")
+        # Unnamed, the file reads whole.
+        self.assertEqual(summarise(lines).total.responses, 2)
+
     def test_counts_one_response_written_as_several_records_once(self) -> None:
         # A turn that thought and called two tools writes three records, each
         # carrying the whole response's usage.
