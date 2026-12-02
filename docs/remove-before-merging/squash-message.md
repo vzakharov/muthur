@@ -4,23 +4,26 @@ Proposed squash body:
 A session whose prompt cache went cold was either parked by the
 keepalive's last wake, paying for a relay summary nobody may read, or
 re-cached in full when its operator came back. /revive is a third way,
-experimental until the operator confirms a cold session's transcript
-survives on its VM: after /clear, the fresh session rebuilds the
-picture from the predecessor's transcript and the branch, so the
-summary is paid for only when somebody returns.
+experimental: after /clear, the fresh session rebuilds the picture from
+the predecessor's transcript, which survives on the VM's disk, and the
+branch, so the summary is paid for only when somebody returns.
 
 A bare /revive finds its predecessor itself: /clear chains the
 sessions on a VM, so it is the newest other transcript on the branch
-that no earlier revive covers, and an id is only an override. The
-reviver reads the conversation first and drills into a single turn or
-tool call only where it leaves a hole, through new modes of
-scripts/session-qa.py: lookup by session id, reading past a timestamp,
-per-turn tool counts, one turn's calls with ids, one call in full,
-artifact comments, and the listing of candidate predecessors. It
-writes docs/remove-before-merging/revive.md, one file per branch with
-side files past ~400 lines, whose Covers: marks let the next revive
-read each transcript only past them, and splits the predecessor's
-estimate.
+that no earlier revive covers, and an id is only an override. Every
+session's conversation is dumped to docs/remove-before-merging/revive/
+in turn-aligned parts a Read takes whole, so it outlives the container;
+the reviver reads the newest ~20,000 characters and drills into one
+turn or tool call only where a hole is, through new scripts/session-qa
+modes. It folds what lies past the Covers: marks into revive.md, one
+file per branch edited in place, and splits the predecessor's estimate.
+
+After /clear the client keeps appending the next session's records to
+the cleared one's transcript, under the next session's id. The
+transcript readers in scripts/ and the cost ledger both skip a record
+of another session, through one predicate per tree held equal by a
+test, so neither a dump nor a re-priced row takes on the next
+session's turns or spend.
 
 The summary sections /relay and /revive share move to
 relay/summary.md. Behind MUTHUR_EXPERIMENTAL_REVIVE=on, the cold-cache
