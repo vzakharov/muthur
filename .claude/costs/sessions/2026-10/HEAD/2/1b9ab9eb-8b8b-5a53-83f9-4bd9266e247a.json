@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 39,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 156851,
-    "cacheReadTokens": 3330887,
-    "outputTokens": 7908,
-    "thinkingTokens": 885,
-    "responses": 20,
-    "costUsd": 2.0793013999999994
+    "inputTokens": 140,
+    "cacheWrite5mTokens": 147017,
+    "cacheWrite1hTokens": 203243,
+    "cacheReadTokens": 13003319,
+    "outputTokens": 23226,
+    "thinkingTokens": 4238,
+    "responses": 68,
+    "costUsd": 5.426772800000001
   },
   "estimate": {
     "at": "2026-12-02T22:04:35.839Z",
@@ -39,45 +39,47 @@
   },
   "sessionId": "1b9ab9eb-8b8b-5a53-83f9-4bd9266e247a",
   "branch": "HEAD",
-  "cwd": "/home/user/muthur",
+  "cwd": "/home/user/sc-hub",
   "openingPrompt": "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. <system-…",
-  "prs": [],
+  "prs": [
+    399
+  ],
   "url": "https://claude.ai/code/session_016Z4TKpoWSfDykxxFJL8xjS",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T21:59:10.941Z",
-  "lastResponseAt": "2026-12-02T22:21:03.007Z",
+  "lastResponseAt": "2026-12-02T22:24:56.897Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 39,
+    "inputTokens": 121,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 156851,
-    "cacheReadTokens": 3330887,
-    "outputTokens": 7908,
-    "thinkingTokens": 885,
-    "responses": 20,
-    "costUsd": 2.0793013999999994
+    "cacheWrite1hTokens": 203243,
+    "cacheReadTokens": 11791051,
+    "outputTokens": 19967,
+    "thinkingTokens": 3130,
+    "responses": 58,
+    "costUsd": 4.3839782
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 147017,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 1212268,
+    "outputTokens": 3259,
+    "thinkingTokens": 1108,
+    "responses": 10,
+    "costUsd": 1.0427946
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 39,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 156851,
-      "cacheReadTokens": 3330887,
-      "outputTokens": 7908,
-      "thinkingTokens": 885,
-      "responses": 20,
-      "costUsd": 2.0793013999999994
+      "inputTokens": 140,
+      "cacheWrite5mTokens": 147017,
+      "cacheWrite1hTokens": 203243,
+      "cacheReadTokens": 13003319,
+      "outputTokens": 23226,
+      "thinkingTokens": 4238,
+      "responses": 68,
+      "costUsd": 5.426772800000001
     }
   },
   "warnings": [
