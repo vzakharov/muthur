@@ -1,0 +1,118 @@
+{
+  "total": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 156851,
+    "cacheReadTokens": 3330887,
+    "outputTokens": 7908,
+    "thinkingTokens": 885,
+    "responses": 20,
+    "costUsd": 2.0793013999999994
+  },
+  "estimate": {
+    "at": "2026-12-02T22:04:35.839Z",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "senior",
+        "role": "prompter",
+        "comment": "revive gains a session-id route read from the server; the skill must stay consistent with relay's transcript recipe and with how an orchestrator reopens a cold sub-session"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "muthur/.claude/staged/.claude/skills/revive/SKILL.md.staged",
+    "endedAt": "2026-12-02T21:59:10.941Z",
+    "contextTokens": 263927,
+    "spend": {
+      "inputTokens": 0,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "responses": 0,
+      "costUsd": 0.0
+    }
+  },
+  "sessionId": "1b9ab9eb-8b8b-5a53-83f9-4bd9266e247a",
+  "branch": "HEAD",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. <system-…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKpoWSfDykxxFJL8xjS",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T21:59:10.941Z",
+  "lastResponseAt": "2026-12-02T22:21:03.007Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 39,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 156851,
+    "cacheReadTokens": 3330887,
+    "outputTokens": 7908,
+    "thinkingTokens": 885,
+    "responses": 20,
+    "costUsd": 2.0793013999999994
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 39,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 156851,
+      "cacheReadTokens": 3330887,
+      "outputTokens": 7908,
+      "thinkingTokens": 885,
+      "responses": 20,
+      "costUsd": 2.0793013999999994
+    }
+  },
+  "warnings": [
+    "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+  ],
+  "compactions": [
+    {
+      "at": "2026-12-02T21:59:56.091Z",
+      "trigger": "auto",
+      "compactedFrom": 264878,
+      "summaryChars": 10426,
+      "reorientation": {
+        "endedBy": "Edit",
+        "endedOn": "muthur/.claude/staged/.claude/skills/revive/SKILL.md.staged",
+        "endedAt": "2026-12-02T22:00:00.078Z",
+        "contextTokens": 157983,
+        "spend": {
+          "inputTokens": 2,
+          "cacheWrite5mTokens": 0,
+          "cacheWrite1hTokens": 88816,
+          "cacheReadTokens": 63098,
+          "outputTokens": 141,
+          "thinkingTokens": 36,
+          "responses": 1,
+          "costUsd": 0.7259756
+        }
+      },
+      "rereads": {
+        "calls": 0,
+        "byTool": {},
+        "estimatedTokens": 0,
+        "estimatedUsd": 0.0
+      },
+      "billedUsd": null
+    }
+  ],
+  "telemetry": null
+}
