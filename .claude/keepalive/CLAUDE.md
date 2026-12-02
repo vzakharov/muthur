@@ -52,9 +52,9 @@ is below the usual tenth of input (`.claude/costs/prices.json`).
   `env` is read at session start, which is why this knob is a file.
 - **`MUTHUR_EXPERIMENTAL_REVIVE=on` turns the last wake into a pointer**: no
   park and no watcher, one line saying when the cache expires and that `/clear`,
-  then `/revive <session-id>`, is the way back
-  (`@.claude/skills/revive/SKILL.md`), which writes the summary only if somebody
-  comes back. An operator's own "park" still parks.
+  then `/revive`, is the way back (`@.claude/skills/revive/SKILL.md`), which
+  writes the summary only if somebody comes back. An operator's own "park" still
+  parks.
 
 `MUTHUR_CACHE_KEEPALIVE=off` in `.claude/settings.local.json`'s `env` disables
 it.

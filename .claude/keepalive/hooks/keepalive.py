@@ -207,10 +207,10 @@ RELAY_PARK = "run `/relay park` per `.claude/skills/relay/SKILL.md`"
 PARK = f"If {PARK_ASK}, {RELAY_PARK}."
 # `REVIVE` in `.claude/cold-cache/hooks/cold_cache.py` too, the way back both
 # offer under `MUTHUR_EXPERIMENTAL_REVIVE=on`; the tests hold the two equal.
-REVIVE = "/clear, then /revive {session}"
+REVIVE = "/clear, then /revive"
 
 
-def last_wake(renewals: int, session: str, lead: int, revive: bool) -> str:
+def last_wake(renewals: int, lead: int, revive: bool) -> str:
     if not revive:
         return (
             f"{MARK}, last wake ({renewals} renewals spent): the prompt cache is about to expire"
@@ -220,14 +220,13 @@ def last_wake(renewals: int, session: str, lead: int, revive: bool) -> str:
         )
     # `/revive` writes the summary later, in a fresh session, and only if
     # somebody comes back, so this wake commits nothing.
-    way_back = REVIVE.format(session=session)
     minutes = max(1, round(lead / 60))
     return (
         f"{MARK}, last wake ({renewals} renewals spent): the prompt cache expires in about {minutes}"
         " minutes on an idle session. Do not park it and do not start the watcher again. Reply in the"
         " conversation's language with one line and nothing else: when the cache expires, and that"
-        f" the way back after that is `{way_back}`"
-        f' (e.g. "🕯 the cache expires in ~{minutes} min · after that: {way_back}").'
+        f" the way back after that is `{REVIVE}`"
+        f' (e.g. "🕯 the cache expires in ~{minutes} min · after that: {REVIVE}").'
     )
 
 
@@ -264,7 +263,7 @@ def context(
             f" or when {PARK_ASK}: then {RELAY_PARK} instead."
         )
     if spent > renewals:
-        return last_wake(renewals, session, lead, revive)
+        return last_wake(renewals, lead, revive)
     return (
         f"{MARK}, renewal {spent} of {renewals}: this turn exists only to keep the prompt cache warm, so "
         + start_line(session, transcript)

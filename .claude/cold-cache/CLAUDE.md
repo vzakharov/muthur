@@ -58,9 +58,8 @@ model.
   runs this guard itself when it declines to merge,
   `.claude/merge-gate/CLAUDE.md` says why.
 - **`MUTHUR_EXPERIMENTAL_REVIVE=on` adds a third way on**: `/clear`, then
-  `/revive <session-id>` (`@.claude/skills/revive/SKILL.md`), naming the stopped
-  session because a VM collects several cold transcripts. It costs what the
-  fresh session the stop prices costs.
+  `/revive` (`@.claude/skills/revive/SKILL.md`). It costs what the fresh session
+  the stop prices costs.
 
 `MUTHUR_COLD_CACHE_GUARD=off` in `.claude/settings.local.json`'s `env` disables
 both halves.

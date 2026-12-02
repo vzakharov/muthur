@@ -9,21 +9,23 @@ survives on its VM: after /clear, the fresh session rebuilds the
 picture from the predecessor's transcript and the branch, so the
 summary is paid for only when somebody returns.
 
-The reviver reads the conversation first and drills into a single turn
-or tool call only where it leaves a hole, through new modes of
+A bare /revive finds its predecessor itself: /clear chains the
+sessions on a VM, so it is the newest other transcript on the branch
+that no earlier revive covers, and an id is only an override. The
+reviver reads the conversation first and drills into a single turn or
+tool call only where it leaves a hole, through new modes of
 scripts/session-qa.py: lookup by session id, reading past a timestamp,
 per-turn tool counts, one turn's calls with ids, one call in full,
-artifact comments, and a listing of the other sessions' transcripts on
-the branch, since one VM collects several. It writes
-docs/remove-before-merging/revive.md, one file per branch with side
-files past ~400 lines, whose Covers: marks let the next revive read
-each transcript only past them, and splits the predecessor's estimate.
+artifact comments, and the listing of candidate predecessors. It
+writes docs/remove-before-merging/revive.md, one file per branch with
+side files past ~400 lines, whose Covers: marks let the next revive
+read each transcript only past them, and splits the predecessor's
+estimate.
 
 The summary sections /relay and /revive share move to
 relay/summary.md. Behind MUTHUR_EXPERIMENTAL_REVIVE=on, the cold-cache
-stop offers "/clear, then /revive <session-id>", naming the stopped
-session, and the keepalive's last wake replies with that line instead
-of parking.
+stop offers "/clear, then /revive", and the keepalive's last wake
+replies with that line instead of parking.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```

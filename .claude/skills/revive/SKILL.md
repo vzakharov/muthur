@@ -22,27 +22,31 @@ offer this way back; the skill itself runs whenever it is typed.
 
 ## Argument shape
 
-A first token naming a transcript — `session-qa.py --session <token>` finds it —
-is the predecessor's id; everything after it, or the whole argument when the
-first token names none, is the follow-up: what the operator would have typed
-next in the predecessor, a skill in it named bare.
+The argument is the follow-up: what the operator would have typed next in the
+predecessor, a skill in it named bare. A first token naming a transcript —
+`session-qa.py --session <token>` finds it — is instead an override of Step 1's
+pick, and the follow-up is what comes after it.
 
 ## Step 1 — Find the predecessor
 
-Several cold sessions on one VM is the normal case once this has run twice,
-which is why the stops that offer this way back name the session they stopped.
+A bare `/revive` has to be enough: an operator returning to a cold session has
+nothing to copy an id from but a stop they may never have seen.
 
-- **An id was given** — that is the predecessor.
-- **None** — `python3 scripts/session-qa.py --predecessors` lists the other
-  sessions' transcripts beside this one whose last record is on the checked-out
-  branch, oldest first, each with its first and last timestamp, operator-prompt
-  count and opening prompt. Drop those `revive.md` covers through their last
-  timestamp (Step 2). One left → that one. Several → the newest, and the report
-  names the others; two that both look live — overlapping times, different
-  openings — are asked about as numbered prose before anything is read.
-- **None listed** → `--any-branch` shows whether the predecessor sat on another
-  branch (one never renamed past its auto-branch, say); report what it shows and
-  stop rather than reviving work from another branch.
+`python3 scripts/session-qa.py --predecessors` lists the other sessions'
+transcripts beside this one whose last record is on the checked-out branch,
+oldest first, each with its first and last timestamp, operator-prompt count and
+opening prompt. Drop those `revive.md` covers through their last timestamp (Step
+2).
+
+- **One left** → that one.
+- **Several** → the newest. `/clear` replaces a session with the next one, so
+  the transcripts on a VM form a chain and the newest is the one just cleared;
+  the report names the others. Two that overlap in time are parallel sessions
+  rather than a chain — two terminals on one checkout — and are asked about as
+  numbered prose before anything is read.
+- **None** → `--any-branch` shows whether the predecessor sat on another branch
+  (one never renamed past its auto-branch, say); report what it shows and stop
+  rather than reviving work from another branch.
 
 **No transcript on disk** — the container was replaced after all — is the
 experiment's answer, and the report says so first. On the web the same web

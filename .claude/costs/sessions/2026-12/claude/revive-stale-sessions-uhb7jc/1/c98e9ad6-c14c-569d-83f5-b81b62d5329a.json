@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 185,
+    "inputTokens": 205,
     "cacheWrite5mTokens": 165841,
-    "cacheWrite1hTokens": 265199,
-    "cacheReadTokens": 16329357,
-    "outputTokens": 71493,
-    "thinkingTokens": 24150,
-    "responses": 93,
-    "costUsd": 7.647268400000001
+    "cacheWrite1hTokens": 290046,
+    "cacheReadTokens": 18030103,
+    "outputTokens": 83419,
+    "thinkingTokens": 27893,
+    "responses": 104,
+    "costUsd": 8.424793599999997
   },
   "estimate": {
     "at": "2026-12-02T08:49:03.506Z",
@@ -53,18 +53,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T08:46:38.629Z",
-  "lastResponseAt": "2026-12-02T09:00:16.485Z",
+  "lastResponseAt": "2026-12-02T09:11:25.688Z",
   "pricesAsOf": "2026-10-06",
-  "claudeCodeTotalUsd": null,
+  "claudeCodeTotalUsd": 7.9763626,
   "ownTurns": {
-    "inputTokens": 140,
+    "inputTokens": 160,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 265199,
-    "cacheReadTokens": 13444068,
-    "outputTokens": 57457,
-    "thinkingTokens": 17415,
-    "responses": 70,
-    "costUsd": 5.9601055999999994
+    "cacheWrite1hTokens": 290046,
+    "cacheReadTokens": 15144814,
+    "outputTokens": 69383,
+    "thinkingTokens": 21158,
+    "responses": 81,
+    "costUsd": 6.737630799999999
   },
   "subagents": {
     "inputTokens": 45,
@@ -78,14 +78,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 185,
+      "inputTokens": 205,
       "cacheWrite5mTokens": 165841,
-      "cacheWrite1hTokens": 265199,
-      "cacheReadTokens": 16329357,
-      "outputTokens": 71493,
-      "thinkingTokens": 24150,
-      "responses": 93,
-      "costUsd": 7.647268400000001
+      "cacheWrite1hTokens": 290046,
+      "cacheReadTokens": 18030103,
+      "outputTokens": 83419,
+      "thinkingTokens": 27893,
+      "responses": 104,
+      "costUsd": 8.424793599999997
     }
   },
   "warnings": [],
@@ -96,10 +96,10 @@
       "compactedFrom": 258571,
       "summaryChars": 13857,
       "reorientation": {
-        "endedBy": null,
+        "endedBy": "end_turn",
         "endedOn": null,
-        "endedAt": null,
-        "contextTokens": null,
+        "endedAt": "2026-12-02T09:00:26.756Z",
+        "contextTokens": 142153,
         "spend": {
           "inputTokens": 4,
           "cacheWrite5mTokens": 0,

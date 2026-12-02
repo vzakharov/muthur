@@ -224,7 +224,7 @@ class WhenTheWatcherWakesTheSession(HookCase):
         out, _ = self.prompt(self.notice(), {"MUTHUR_EXPERIMENTAL_REVIVE": "on"})
         self.assertIn("last wake (0 renewals spent)", out)
         self.assertIn("expires in about 5 minutes", out)
-        self.assertIn("`/clear, then /revive sess`", out)
+        self.assertIn("`/clear, then /revive`", out)
         self.assertIn("Do not park it and do not start the watcher again", out)
         self.assertNotIn("/relay park", out)
 
