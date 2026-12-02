@@ -1,16 +1,16 @@
 {
   "total": {
-    "inputTokens": 53,
+    "inputTokens": 57,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 103975,
-    "cacheReadTokens": 3815361,
-    "outputTokens": 16621,
-    "thinkingTokens": 3781,
-    "responses": 28,
-    "costUsd": 1.9275041999999998
+    "cacheWrite1hTokens": 105599,
+    "cacheReadTokens": 4158898,
+    "outputTokens": 17318,
+    "thinkingTokens": 3875,
+    "responses": 30,
+    "costUsd": 2.0231595999999996
   },
   "estimate": {
-    "at": "2026-12-02T11:33:09.059Z",
+    "at": "2026-12-02T12:32:29.603Z",
     "parts": [
       {
         "hours": 0.5,
@@ -19,10 +19,10 @@
         "comment": "condensing a two-session conversation into an existing summary is reading and folding, no design"
       },
       {
-        "hours": 0.5,
+        "hours": 1.0,
         "grade": "senior",
         "role": "developer",
-        "comment": "spotting that a transcript file mixes two sessions' records needs knowing the record shape well enough to distrust a script's output"
+        "comment": "spotting that a transcript file mixes two sessions' records, then filtering them in the shared reader every script uses, needs knowing the undocumented record shape well enough to distrust a script's output"
       }
     ],
     "comment": null
@@ -53,18 +53,18 @@
   "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
   "operator": null,
   "firstResponseAt": "2026-12-02T11:31:51.005Z",
-  "lastResponseAt": "2026-12-02T12:21:10.602Z",
+  "lastResponseAt": "2026-12-02T12:32:33.779Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 53,
+    "inputTokens": 57,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 103975,
-    "cacheReadTokens": 3815361,
-    "outputTokens": 16621,
-    "thinkingTokens": 3781,
-    "responses": 28,
-    "costUsd": 1.9275041999999998
+    "cacheWrite1hTokens": 105599,
+    "cacheReadTokens": 4158898,
+    "outputTokens": 17318,
+    "thinkingTokens": 3875,
+    "responses": 30,
+    "costUsd": 2.0231595999999996
   },
   "subagents": {
     "inputTokens": 0,
@@ -78,14 +78,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 53,
+      "inputTokens": 57,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 103975,
-      "cacheReadTokens": 3815361,
-      "outputTokens": 16621,
-      "thinkingTokens": 3781,
-      "responses": 28,
-      "costUsd": 1.9275041999999998
+      "cacheWrite1hTokens": 105599,
+      "cacheReadTokens": 4158898,
+      "outputTokens": 17318,
+      "thinkingTokens": 3875,
+      "responses": 30,
+      "costUsd": 2.0231595999999996
     }
   },
   "warnings": [],
