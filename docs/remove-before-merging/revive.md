@@ -1,4 +1,5 @@
 Covers: c98e9ad6-c14c-569d-83f5-b81b62d5329a through 2026-12-02T09:14:17.582Z
+Covers: fc0a4861-1438-4396-913e-8de82cd8de85 through 2026-12-02T09:48:41.055Z
 
 # Revive: claude/revive-stale-sessions-uhb7jc
 
@@ -6,7 +7,12 @@ Covers: c98e9ad6-c14c-569d-83f5-b81b62d5329a through 2026-12-02T09:14:17.582Z
 
 - "keepalive при этом, конкретно в этом случае, не запускай, чтобы раньше можно
   было проверить" — scoped to session c98e9ad6 only, so its cache would go cold
-  for the dogfood test. Later sessions run the keepalive as usual.
+  for the dogfood test. The first reviver fc0a4861 ran it, was asked why, and
+  stopped it on "да, я хочу остудить" to cool that session too. Each ban was
+  per-session, for a dogfood round; a session not told otherwise runs it.
+- Dumps of the conversation on the public branch: "это норм".
+- The reviver's reading budget: "пусть будет 20000, это примерно 10 страниц
+  текста" — characters.
 
 ## The conversation
 
@@ -65,6 +71,38 @@ Covers: c98e9ad6-c14c-569d-83f5-b81b62d5329a through 2026-12-02T09:14:17.582Z
    `~/.claude/projects/-home-user-muthur/` and run `/revive` if the file is
    lost.
 
+Session fc0a4861, the first reviver (`/revive`, bare):
+
+7. **Agent:** found c98e9ad6 with no id, wrote `revive.md` (f49ee72b), reported
+   the dogfood checks passed; unverified: artifact-comment shape, the cold-cache
+   hint.
+8. **Operator:** "есть чувство "продолжения того же self"?" and whether the dump
+   is committed and the next revive economical. **Agent:** "скорее «прочитал
+   свой дневник», чем «проснулся»"; the dump was in gitignored `tmp/`; proposed
+   editing `revive.md` in place instead of whole rewrites.
+9. **Operator:** asked for a probe artifact to comment on; "целиком, конечно, не
+   надо (за исключением случаев когда надо)"; a covered session's conversation
+   going unseen is "suboptimal". **Agent** (9df7d803): every transcript's dump
+   is read, covered ones too, newest first; `Covers:` marks only how far the
+   sections reach; edits in place. The probe comment "приём-приём" arrived as
+   `[Artifact comment sent to Claude]`.
+10. **Operator:** "хорошо бы" to compressing comments; "сейчас я дампа не
+    вижу?"; old dumps kept in time-sorted parts, not cut; 100 KB too much.
+    **Agent** (4009c32c): dumps committed to
+    `docs/remove-before-merging/revive/`, parts ≤ 20,000 chars cut between
+    turns, named by session start; artifact comments compressed to text, link
+    and anchor; Prettier skips the directory; noted the repo is public.
+11. **Operator:** public is fine; read budget 20,000; "ты включил keepalive
+    несмотря на standing constraint". **Agent** (6fd56308): budget lowered; the
+    ban was read as c98e9ad6's only; offered to stop the keepalive.
+12. **Operator:** "да, я хочу остудить … не сбросится ли вм-ка если он на самом
+    деле остынет" — research it. **Agent:** stopped the keepalive; found the VM
+    had already rebooted at 09:09:23 after ~9 idle minutes with the disk intact
+    (transcript birth times predate the boot); how long a disk is kept is
+    undocumented. Asked the operator to run `uptime -s` and `stat` on the
+    transcripts before `/clear` next time. The "out of disk, memory or time"
+    banner was its own doing — reading the session-resources doc page shows it.
+
 ## Intent
 
 A way back to a session whose cache went cold that costs nothing unless someone
@@ -84,16 +122,31 @@ the operator supply a session id.
   relay and revive.
 - **Flag name `MUTHUR_EXPERIMENTAL_REVIVE=on`**; it gates only the hints (the
   cold-cache stop and the keepalive's last wake), never the skill itself.
+- **A reviver reads every transcript's dump, covered ones included**, newest
+  parts first up to ~20,000 chars; `Covers:` says how far the sections reach,
+  not what is left to read.
+- **`revive.md` is edited in place**, rewritten whole only when its structure
+  changes (a side file split off or folded back).
+- **Dumps are committed** under `docs/remove-before-merging/revive/`, parts ≤
+  20,000 chars, so they outlive the container and the operator can see them;
+  `/finalize` sweeps them.
+- **Artifact comments are compressed** to text, artifact/thread link and anchor;
+  mid-turn they arrive as an ordinary operator message.
 
 ## Errors and dead ends
 
 - `session-qa.py --call` crashed on a record whose `message` is a string; fixed
   in c48dde31.
+- **Open: after `/clear`, c98e9ad6's `.jsonl` also holds fc0a4861's records** —
+  333 of them, carrying `sessionId` fc0a4861. So `--predecessors` reports
+  c98e9ad6's last timestamp as 09:48 rather than its own end, and its dump
+  repeats fc0a4861's turns 1–9 as its turns 7–15. Found by the second reviver;
+  the fix is to keep only records whose `sessionId` matches the file.
 
 ## State
 
-- **Branch** `claude/revive-stale-sessions-uhb7jc`, pushed; head c92b3959 before
-  this file's commit.
+- **Branch** `claude/revive-stale-sessions-uhb7jc`, pushed; head 6fd56308 before
+  the second revive's commit.
 - **PR** [#281](https://github.com/vzakharov/muthur/pull/281), open, draft,
   mergeable clean, titled "feat: /revive, rebuilding a cold session from its
   transcript"; a `Proposed squash body:` comment is posted.
@@ -102,10 +155,15 @@ the operator supply a session id.
   predecessor discovery over an undocumented record shape, plus flag-gated
   changes in two hooks with tests") + 3 h senior prompter ("a new skill
   procedure and a summary format shared with relay need judgement of what a
-  fresh agent must be told"). fc0a4861 (the first reviver): see its own row in
-  the ledger.
-- **Dogfood result so far:** the transcript survived `/clear` on the same
-  container and `--predecessors` found exactly c98e9ad6 with no id given.
+  fresh agent must be told"). fc0a4861 (the first reviver) and 6c0b50d0 (the
+  second): their own rows in the ledger.
+- **Dogfood round 1:** the transcript survived `/clear` on the same container
+  and `--predecessors` found exactly c98e9ad6 with no id given.
+- **Dogfood round 2** (fc0a4861 left cold from 09:48): the VM rebooted at
+  11:31:41, ~1 h 43 min later, and the disk survived — both transcripts keep
+  their 08:34 and 09:14 birth times. `--predecessors` listed both sessions; the
+  uncovered fc0a4861 was the predecessor. Not yet seen: a disk actually lost.
+- **Squash proposal** on the PR still describes the behaviour before 9df7d803.
 
 ## Pointers
 
@@ -114,11 +172,13 @@ the operator supply a session id.
 - `.claude/cold-cache/` and `.claude/keepalive/` — the flag-gated hints.
 - `docs/remove-before-merging/revive/` — each covered session's conversation,
   dumped verbatim.
-- Transcripts: c98e9ad6-c14c-569d-83f5-b81b62d5329a (predecessor),
-  fc0a4861-1438-4396-913e-8de82cd8de85 (first reviver), both under
+- Transcripts: c98e9ad6-c14c-569d-83f5-b81b62d5329a (the original session),
+  fc0a4861-1438-4396-913e-8de82cd8de85 (first reviver),
+  6c0b50d0-bbe9-4fb2-ab2f-fce74d9d522f (second reviver), all under
   `~/.claude/projects/-home-user-muthur/`.
 
 ## Next step
 
-Wait for the operator's verdict on the dogfood run. Still unverified: whether
-the cold-cache hint appears with the flag set.
+Ask whether to fix the mirrored records (filter by `sessionId` in
+`session-qa.py`, with a test, then re-dump). Still unverified: whether the
+cold-cache hint appears with the flag set.

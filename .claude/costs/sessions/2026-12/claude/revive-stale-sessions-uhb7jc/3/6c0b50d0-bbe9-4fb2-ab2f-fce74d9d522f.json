@@ -1,0 +1,92 @@
+{
+  "total": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 65769,
+    "cacheReadTokens": 1232841,
+    "outputTokens": 8580,
+    "thinkingTokens": 2382,
+    "responses": 11,
+    "costUsd": 0.9444042
+  },
+  "estimate": {
+    "at": "2026-12-02T11:33:09.059Z",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "analyst",
+        "comment": "condensing a two-session conversation into an existing summary is reading and folding, no design"
+      },
+      {
+        "hours": 0.5,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "spotting that a transcript file mixes two sessions' records needs knowing the record shape well enough to distrust a script's output"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": "docs/remove-before-merging/revive.md",
+    "endedAt": "2026-12-02T11:32:39.045Z",
+    "contextTokens": 126077,
+    "spend": {
+      "inputTokens": 15,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 60176,
+      "cacheReadTokens": 850331,
+      "outputTokens": 3765,
+      "thinkingTokens": 1843,
+      "responses": 8,
+      "costUsd": 0.7268342
+    }
+  },
+  "sessionId": "6c0b50d0-bbe9-4fb2-ab2f-fce74d9d522f",
+  "branch": "claude/revive-stale-sessions-uhb7jc",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T11:31:51.005Z",
+  "lastResponseAt": "2026-12-02T11:33:10.056Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 65769,
+    "cacheReadTokens": 1232841,
+    "outputTokens": 8580,
+    "thinkingTokens": 2382,
+    "responses": 11,
+    "costUsd": 0.9444042
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 21,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 65769,
+      "cacheReadTokens": 1232841,
+      "outputTokens": 8580,
+      "thinkingTokens": 2382,
+      "responses": 11,
+      "costUsd": 0.9444042
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
