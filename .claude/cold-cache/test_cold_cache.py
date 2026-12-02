@@ -233,6 +233,13 @@ class WhenAPromptIsStopped(HookCase):
         )
         self.assertIsNotNone(self.prompt())
 
+    def test_the_experimental_revive_names_this_session(self) -> None:
+        self.session()
+        out = self.prompt(env={"MUTHUR_EXPERIMENTAL_REVIVE": "on"})
+        self.assertEqual(out, hook.stop_text(DEFAULT_OFFER, 0, "sess"))
+        self.assertIn("/clear, then /revive sess", out or "")
+        self.assertNotIn("/revive", hook.stop_text(DEFAULT_OFFER, 0))
+
     def test_off_disables_both_halves(self) -> None:
         self.session()
         off = {"MUTHUR_COLD_CACHE_GUARD": "off"}
