@@ -1,0 +1,94 @@
+{
+  "total": {
+    "inputTokens": 101,
+    "cacheWrite5mTokens": 115823,
+    "cacheWrite1hTokens": 92999,
+    "cacheReadTokens": 5021370,
+    "outputTokens": 16304,
+    "thinkingTokens": 3623,
+    "responses": 48,
+    "costUsd": 2.6538649999999993
+  },
+  "estimate": {
+    "at": "2026-12-02T19:36:38.429Z",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "tracing per-session state across the dispatcher, keepalive and worktree layouts takes someone who knows the hook plumbing; the edit itself is small"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "Edit",
+    "endedOn": ".claude/hooks/dispatch.sh",
+    "endedAt": "2026-12-02T19:36:09.611Z",
+    "contextTokens": 114519,
+    "spend": {
+      "inputTokens": 17,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 55422,
+      "cacheReadTokens": 726897,
+      "outputTokens": 2666,
+      "thinkingTokens": 948,
+      "responses": 8,
+      "costUsd": 0.6421434
+    }
+  },
+  "sessionId": "6dd0fa39-095f-555c-b8ba-d35fab6a5518",
+  "branch": "claude/dispatch-skip-tmp-worktrees",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "task Fix: `.claude/hooks/dispatch.sh` sends hooks into a worktree under the anchor's own `tmp/`, which breaks per-session hook state for the rc-desk. Observed i…",
+  "prs": [
+    283
+  ],
+  "url": "https://claude.ai/code/session_01DaohkDmG4HpxskAzeVftMg",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T19:35:30.742Z",
+  "lastResponseAt": "2026-12-02T19:39:33.154Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 70,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 92999,
+    "cacheReadTokens": 3783696,
+    "outputTokens": 11649,
+    "thinkingTokens": 1956,
+    "responses": 32,
+    "costUsd": 1.7339912
+  },
+  "subagents": {
+    "inputTokens": 31,
+    "cacheWrite5mTokens": 115823,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1237674,
+    "outputTokens": 4655,
+    "thinkingTokens": 1667,
+    "responses": 16,
+    "costUsd": 0.9198738000000001
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 101,
+      "cacheWrite5mTokens": 115823,
+      "cacheWrite1hTokens": 92999,
+      "cacheReadTokens": 5021370,
+      "outputTokens": 16304,
+      "thinkingTokens": 3623,
+      "responses": 48,
+      "costUsd": 2.6538649999999993
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 48,
+    "matched": 48,
+    "matchedTableUsd": 2.6538649999999993,
+    "matchedEventUsd": 2.6538649999999997,
+    "unseen": {}
+  }
+}
