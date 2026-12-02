@@ -115,7 +115,6 @@ def operator_message(record: dict) -> Optional[Tuple[object, str]]:
     return content, str(timestamp or "")
 
 
-# The heading a comment sent to Claude from a published artifact opens with.
 ARTIFACT_COMMENT = "[Artifact comment"
 
 

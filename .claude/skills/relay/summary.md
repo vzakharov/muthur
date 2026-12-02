@@ -50,7 +50,7 @@ The sections, in this order:
    way back to every transcript the summary was written from too
    (`@.claude/skills/relay/SKILL.md` § "The predecessor's transcript"): on the
    web the session's link, `https://claude.ai/code/<session_id>`; locally, and
-   for a revive also, the transcript's session id.
+   in a revive, the transcript's session id.
 8. **Next step** — the to-be first message, verbatim, when the invocation was
    given one. Otherwise only what is in line with the operator's most recent
    request, with their words quoted, and nothing from an old or finished thread

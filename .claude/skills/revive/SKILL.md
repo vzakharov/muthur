@@ -29,11 +29,10 @@ next in the predecessor, a skill in it named bare.
 
 ## Step 1 — Find the predecessor
 
-Several cold sessions on one VM is the normal case once this has run twice, so
-the predecessor is named, never guessed:
+Several cold sessions on one VM is the normal case once this has run twice,
+which is why the stops that offer this way back name the session they stopped.
 
-- **An id was given** — that is the predecessor. The stops that offer this way
-  back name the session they stopped.
+- **An id was given** — that is the predecessor.
 - **None** — `python3 scripts/session-qa.py --predecessors` lists the other
   sessions' transcripts beside this one whose last record is on the checked-out
   branch, oldest first, each with its first and last timestamp, operator-prompt

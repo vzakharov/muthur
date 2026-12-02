@@ -122,8 +122,8 @@ def tool_line(block: dict, with_id: bool = False) -> str:
 
 @dataclass(frozen=True)
 class Entry:
-    """A question, an answer, an artifact comment or a tool call, with the turn
-    it fell in: every question or comment opens the next one."""
+    """One item of the conversation and the turn it fell in: every question or
+    comment opens the next turn."""
 
     turn: int
     kind: str  # "Q", "A", "C" or "tool"
