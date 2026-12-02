@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 21,
+    "inputTokens": 49,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 65769,
-    "cacheReadTokens": 1232841,
-    "outputTokens": 8580,
-    "thinkingTokens": 2382,
-    "responses": 11,
-    "costUsd": 0.9444042
+    "cacheWrite1hTokens": 102473,
+    "cacheReadTokens": 3476641,
+    "outputTokens": 15177,
+    "thinkingTokens": 3655,
+    "responses": 26,
+    "costUsd": 1.8188481999999997
   },
   "estimate": {
     "at": "2026-12-02T11:33:09.059Z",
@@ -47,22 +47,24 @@
   "branch": "claude/revive-stale-sessions-uhb7jc",
   "cwd": "/home/user/muthur",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    281
+  ],
   "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
   "operator": null,
   "firstResponseAt": "2026-12-02T11:31:51.005Z",
-  "lastResponseAt": "2026-12-02T11:33:10.056Z",
+  "lastResponseAt": "2026-12-02T12:18:25.826Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 21,
+    "inputTokens": 49,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 65769,
-    "cacheReadTokens": 1232841,
-    "outputTokens": 8580,
-    "thinkingTokens": 2382,
-    "responses": 11,
-    "costUsd": 0.9444042
+    "cacheWrite1hTokens": 102473,
+    "cacheReadTokens": 3476641,
+    "outputTokens": 15177,
+    "thinkingTokens": 3655,
+    "responses": 26,
+    "costUsd": 1.8188481999999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -76,14 +78,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 21,
+      "inputTokens": 49,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 65769,
-      "cacheReadTokens": 1232841,
-      "outputTokens": 8580,
-      "thinkingTokens": 2382,
-      "responses": 11,
-      "costUsd": 0.9444042
+      "cacheWrite1hTokens": 102473,
+      "cacheReadTokens": 3476641,
+      "outputTokens": 15177,
+      "thinkingTokens": 3655,
+      "responses": 26,
+      "costUsd": 1.8188481999999997
     }
   },
   "warnings": [],

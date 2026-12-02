@@ -137,11 +137,11 @@ the operator supply a session id.
 
 - `session-qa.py --call` crashed on a record whose `message` is a string; fixed
   in c48dde31.
-- **Open: after `/clear`, c98e9ad6's `.jsonl` also holds fc0a4861's records** —
-  333 of them, carrying `sessionId` fc0a4861. So `--predecessors` reports
-  c98e9ad6's last timestamp as 09:48 rather than its own end, and its dump
-  repeats fc0a4861's turns 1–9 as its turns 7–15. Found by the second reviver;
-  the fix is to keep only records whose `sessionId` matches the file.
+- After `/clear`, c98e9ad6's `.jsonl` also held fc0a4861's records — 333 of
+  them, carrying `sessionId` fc0a4861 — so `--predecessors` gave c98e9ad6's end
+  as 09:48 and its dump repeated fc0a4861's turns. The operator spotted the
+  overlap in the dumps; `scripts/lib/session_transcript.py`'s `iter_records` now
+  keeps only the file's own session's records.
 
 ## State
 
@@ -179,6 +179,5 @@ the operator supply a session id.
 
 ## Next step
 
-Ask whether to fix the mirrored records (filter by `sessionId` in
-`session-qa.py`, with a test, then re-dump). Still unverified: whether the
-cold-cache hint appears with the flag set.
+Still unverified: whether the cold-cache hint appears with the flag set. The
+squash proposal needs refreshing before `/finalize`.

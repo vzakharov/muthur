@@ -62,9 +62,16 @@ def prompt_text(content: object) -> str:
 def iter_records(
     transcript: Path, skipped: Optional[Callable[[int, str], None]] = None
 ) -> Iterator[dict]:
-    """Every JSON object in the transcript, in order. The client appends while
-    this reads, so a half-written last line is passed over, reported to
-    `skipped(line_number, why)` when given; the next read catches it."""
+    """Every JSON object of the transcript's own session, in order. The client
+    appends while this reads, so a half-written last line is passed over,
+    reported to `skipped(line_number, why)` when given; the next read catches
+    it.
+
+    After `/clear` the client also appends the next session's records to the
+    cleared one's file, each carrying that session's `sessionId`, so a record
+    whose `sessionId` is not the file's name is another session's and is left
+    out."""
+    own = transcript.stem
     with transcript.open(encoding="utf-8", errors="replace") as fh:
         for number, line in enumerate(fh, start=1):
             line = line.strip()
@@ -76,7 +83,7 @@ def iter_records(
                 if skipped is not None:
                     skipped(number, "unparseable")
                 continue
-            if isinstance(record, dict):
+            if isinstance(record, dict) and record.get("sessionId") in (None, own):
                 yield record
 
 

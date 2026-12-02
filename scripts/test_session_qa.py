@@ -181,6 +181,18 @@ class WhatIsPrinted(QaTestCase):
         self.write(said(tool_use("ExitPlanMode"), tool_use("Read", file_path="/a/b.py")))
         self.assertEqual(self.output("--tools").split(), ["-", "ExitPlanMode", "-", "Read:", "/a/b.py"])
 
+    def test_the_next_sessions_records_in_a_cleared_sessions_file_stay_out(self) -> None:
+        self.write(
+            prompt("mine", sessionId="session"),
+            said(text("my answer"), sessionId="session"),
+            prompt("/revive", sessionId="next", stamp="2026-10-01T11:00:00.000Z"),
+            said(text("THE NEXT SESSION SAYS"), sessionId="next", stamp="2026-10-01T11:00:30.000Z"),
+        )
+        out = self.output()
+        self.assertEqual(self.headings(out), ["Q", "A"])
+        self.assertNotIn("NEXT", out)
+        self.assertNotIn("/revive", out)
+
     def test_a_half_written_last_line_is_passed_over(self) -> None:
         self.write(prompt("q"), said(text("a")), tail='{"type": "assistant", "message": {"mod')
         self.assertEqual(self.headings(self.output()), ["Q", "A"])
