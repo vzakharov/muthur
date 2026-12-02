@@ -91,6 +91,11 @@ def is_human(origin: object) -> bool:
     return isinstance(origin, dict) and origin.get("kind") == "human"
 
 
+def message_content(record: dict) -> object:
+    message = record.get("message")
+    return message.get("content") if isinstance(message, dict) else None
+
+
 def operator_message(record: dict) -> Optional[Tuple[object, str]]:
     """An operator's message as its content and timestamp, or None.
 
@@ -104,8 +109,7 @@ def operator_message(record: dict) -> Optional[Tuple[object, str]]:
     if record.get("type") == "user":
         if not is_human(record.get("origin")):
             return None
-        message = record.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
+        content = message_content(record)
         timestamp = record.get("timestamp")
     elif record.get("type") == "attachment":
         attachment = record.get("attachment")
@@ -158,8 +162,7 @@ def artifact_comment(record: dict) -> Optional[Tuple[str, str]]:
     if asked is not None:
         content, timestamp = asked
     elif record.get("type") == "user" and not record.get("isMeta"):
-        message = record.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
+        content = message_content(record)
         timestamp = str(record.get("timestamp") or "")
     else:
         return None
