@@ -112,12 +112,13 @@ the operator supply a session id.
 - `.claude/skills/revive/SKILL.md`, `.claude/skills/relay/summary.md`,
   `scripts/session-qa.py` (`--predecessors`, `--turns`, `--turn`, `--call`).
 - `.claude/cold-cache/` and `.claude/keepalive/` — the flag-gated hints.
+- `docs/remove-before-merging/revive/` — each covered session's conversation,
+  dumped verbatim.
 - Transcripts: c98e9ad6-c14c-569d-83f5-b81b62d5329a (predecessor),
   fc0a4861-1438-4396-913e-8de82cd8de85 (first reviver), both under
   `~/.claude/projects/-home-user-muthur/`.
 
 ## Next step
 
-Wait for the operator's verdict on the dogfood run. Still unverified: the
-artifact-comment record shape, and whether the cold-cache hint appears with the
-flag set.
+Wait for the operator's verdict on the dogfood run. Still unverified: whether
+the cold-cache hint appears with the flag set.

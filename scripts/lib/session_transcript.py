@@ -116,17 +116,47 @@ def operator_message(record: dict) -> Optional[Tuple[object, str]]:
 
 
 ARTIFACT_COMMENT = "[Artifact comment"
+COMMENT_QUOTE = re.compile(
+    r"^=== BEGIN ARTIFACT COMMENT (\S+) ===\n(.*?)\n=== END ARTIFACT COMMENT \1 ===$", re.S | re.M
+)
+COMMENT_FIELD = re.compile(r"^(Artifact|Comment thread|Location|Selected text|Element): (.+)$", re.M)
+
+
+def condense_comment(text: str) -> str:
+    """The comment and where it was left, without the delivery's instructions
+    to Claude around it; the text whole when the quote is not found, so a change
+    to the delivery's shape loses nothing."""
+    quote = COMMENT_QUOTE.search(text)
+    if quote is None:
+        return text
+    fields: dict = {}
+    for name, value in COMMENT_FIELD.findall(text[: quote.start()] + text[quote.end() :]):
+        fields.setdefault(name, value.strip())
+    head = f"{ARTIFACT_COMMENT}] {fields.get('Artifact', '?')} · thread {fields.get('Comment thread', '?')}"
+    anchor = fields.get("Selected text") or fields.get("Location")
+    if anchor:
+        element = fields.get("Element")
+        head += f"\nOn: {anchor}" + (f" ({element})" if element else "")
+    body = "\n".join(re.sub(r"^> ?", "", line) for line in quote.group(2).splitlines())
+    return f"{head}\n\n{body}"
 
 
 def artifact_comment(record: dict) -> Optional[Tuple[str, str]]:
-    """A comment sent to Claude from an artifact, as its text and timestamp, or
-    None. It opens a turn the way a prompt does, but on a `user` record no
-    operator typed, so `operator_message` passes it over; its heading is what
-    tells it from a tool result or a hook's context."""
-    if record.get("type") != "user" or record.get("isMeta") or is_human(record.get("origin")):
+    """A comment sent to Claude from an artifact, condensed, with its timestamp,
+    or None. Sent mid-turn it is an operator's message like any other; a `user`
+    record of no human origin carrying the same heading is read as one too, the
+    shape a comment sent between turns may take. The heading is what tells it
+    from a typed prompt, a tool result or a hook's context."""
+    asked = operator_message(record)
+    if asked is not None:
+        content, timestamp = asked
+    elif record.get("type") == "user" and not record.get("isMeta"):
+        message = record.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        timestamp = str(record.get("timestamp") or "")
+    else:
         return None
-    message = record.get("message")
-    text = prompt_text(message.get("content") if isinstance(message, dict) else None).strip()
+    text = prompt_text(content).strip()
     if not text.startswith(ARTIFACT_COMMENT):
         return None
-    return text, str(record.get("timestamp") or "")
+    return condense_comment(text), timestamp

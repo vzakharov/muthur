@@ -229,22 +229,37 @@ def artifact(text_: str, stamp: str = "2026-10-01T12:00:00.000Z") -> dict:
     return {"type": "user", "timestamp": stamp, "message": {"role": "user", "content": text_}}
 
 
-class After(QaTestCase):
-    def test_starts_just_past_the_timestamp(self) -> None:
+class Dump(QaTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.transcript = self.dir / "abcdef0123-session.jsonl"
+        self.out = self.dir / "dumps"
         self.write(
-            prompt("before"),
-            said(text("at the mark"), stamp="2026-10-01T10:03:00.000Z"),
-            mid_turn("after"),
+            prompt("one " + "x" * 50, stamp="2026-10-01T10:00:00.000Z"),
+            prompt("two " + "y" * 50, stamp="2026-10-01T10:05:00.000Z"),
+            prompt("three " + "z" * 50, stamp="2026-10-01T10:10:00.000Z"),
         )
-        out = self.output("--after", "2026-10-01T10:03:00Z")
-        self.assertEqual(self.headings(out), ["Q"])
-        self.assertNotIn("at the mark", out)
 
-    def test_a_bad_timestamp_fails_loudly(self) -> None:
-        self.write(prompt("q"))
-        result = self.run_script("--transcript", str(self.transcript), "--after", "yesterday")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("yesterday", result.stderr)
+    def parts(self) -> List[str]:
+        return sorted(p.name for p in self.out.iterdir())
+
+    def test_a_session_that_fits_is_one_part_named_by_its_start(self) -> None:
+        self.output("--dump", str(self.out))
+        self.assertEqual(self.parts(), ["2026-10-01T10-00-abcdef01.md"])
+        body = (self.out / "2026-10-01T10-00-abcdef01.md").read_text()
+        self.assertTrue(body.startswith("<!-- session abcdef0123-session · part 1 of 1 -->"))
+        self.assertEqual(body.count("# Turn "), 3)
+
+    def test_parts_are_cut_between_turns_and_a_redump_replaces_them(self) -> None:
+        printed = self.output("--dump", str(self.out), "--part-chars", "260")
+        names = self.parts()
+        self.assertEqual(names, ["2026-10-01T10-00-abcdef01-1.md", "2026-10-01T10-00-abcdef01-2.md"])
+        self.assertEqual(len(printed.splitlines()), 2)
+        bodies = [(self.out / name).read_text().split("\n\n", 1)[1] for name in names]
+        self.assertEqual([b.count("# Turn ") for b in bodies], [2, 1])
+        self.assertTrue(all(b.startswith("# Turn ") for b in bodies))
+        self.output("--dump", str(self.out))
+        self.assertEqual(self.parts(), ["2026-10-01T10-00-abcdef01.md"])
 
 
 class Drilling(QaTestCase):
@@ -286,7 +301,45 @@ class Drilling(QaTestCase):
         self.assertIn("toolu_9", result.stderr)
 
 
+DELIVERED_COMMENT = """[Artifact comment sent to Claude]
+Artifact: https://claude.ai/code/artifact/abc
+Comment thread: thread-1
+Sent to Claude at: 2026-10-01T12:00:00Z
+
+I sent you this comment from the artifact's comment thread. INSTRUCTIONS TO CLAUDE.
+Artifact: not this one
+
+=== BEGIN ARTIFACT COMMENT 4bbb ===
+> rename this
+>
+> and that
+=== END ARTIFACT COMMENT 4bbb ===
+
+<comment-anchor-context source="artifact content: entry document">
+Location: Probe
+Selected text: the heading
+Element: h1
+</comment-anchor-context>
+
+Answer this comment in its thread. MORE INSTRUCTIONS."""
+
+
 class ArtifactComments(QaTestCase):
+    def test_a_comment_sent_mid_turn_is_condensed_to_what_was_said_and_where(self) -> None:
+        self.write(prompt("q"), mid_turn(DELIVERED_COMMENT, stamp="2026-10-01T12:00:00.000Z"))
+        out = self.output("--turns")
+        self.assertEqual(self.headings(out), ["Q", "C"])
+        self.assertIn(
+            "[Artifact comment] https://claude.ai/code/artifact/abc · thread thread-1\n"
+            "On: the heading (h1)\n\nrename this\n\nand that\n",
+            out,
+        )
+        self.assertNotIn("INSTRUCTIONS", out)
+
+    def test_a_comment_of_unknown_shape_is_kept_whole(self) -> None:
+        self.write(mid_turn("[Artifact comment sent to Claude] no quote here"))
+        self.assertIn("no quote here", self.output())
+
     def test_a_comment_sent_from_an_artifact_is_printed_and_opens_a_turn(self) -> None:
         self.write(
             prompt("q"),

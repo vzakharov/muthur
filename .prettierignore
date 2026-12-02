@@ -5,5 +5,8 @@ docs/issue/
 docs/remove-before-merging/squash-message.md
 tmp/
 
+# Conversations dumped verbatim by `/revive`, which wrapping would alter.
+docs/remove-before-merging/revive/
+
 # Written by pnpm, which owns its format.
 .claude/artifacts/pnpm-lock.yaml

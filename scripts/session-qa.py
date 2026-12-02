@@ -3,15 +3,14 @@
 agent said back, from its transcript, in order.
 
 Usage:
-  python3 scripts/session-qa.py [--transcript PATH | --session ID]
-                                [--since COMMIT | --after TIMESTAMP]
-                                [--tools] [--turns | --turn N]
+  python3 scripts/session-qa.py [--transcript PATH | --session ID] [--since COMMIT]
+                                [--tools] [--turns | --turn N | --dump DIR [--part-chars N]]
   python3 scripts/session-qa.py [--transcript PATH | --session ID] --call TOOL_USE_ID
   python3 scripts/session-qa.py [--transcript PATH] --predecessors [--any-branch]
 
 An operator message is `## Q <timestamp>` with its text verbatim, an assistant
 text block is `## A <timestamp>`, and a comment sent to Claude from an artifact
-`## C <timestamp>`. Thinking, tool results, hook context, skill bodies,
+`## C <timestamp>`, condensed to the comment and where it was left. Thinking, tool results, hook context, skill bodies,
 keepalive wakes, subagents' records and their hand-backs are left out. A typed
 slash command, which the client stores in an envelope, is printed as
 `/<name> <args>`. `--tools` adds one line per tool call, between the texts it
@@ -19,13 +18,14 @@ fell among.
 
 The whole transcript is printed by default, since the request usually opens it,
 well before any commit that could cut it. `--since COMMIT` starts at that
-commit's committer time, `--after TIMESTAMP` just past an ISO timestamp, each
-compared with each record's timestamp.
+commit's committer time, compared with each record's timestamp.
 
 Reading a session deeper, cheapest first: `--turns` opens every turn — each
 operator message or artifact comment and what followed it — with a
 `# Turn <n> · <k> tool calls` line; `--turn N` prints that turn alone with its
 calls and their ids; `--call ID` prints one call's input and result in full.
+`--dump DIR` writes the `--turns` text into DIR in parts a `Read` takes whole,
+printing each part's path.
 `--predecessors` lists the other sessions' transcripts beside this one whose
 last record is on the checked-out branch, oldest first.
 
@@ -50,6 +50,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import groupby
 from pathlib import Path
 from typing import Iterator, List, NoReturn, Optional
 
@@ -67,6 +68,9 @@ SYNTHETIC_MODEL = "<synthetic>"
 TOOL_SUMMARY_KEYS = ("command", "file_path", "path", "pattern", "skill", "description", "prompt")
 TOOL_SUMMARY_CHARS = 140
 OPENING_CHARS = 100
+# A part is read whole in one `Read`, whose output is capped in tokens; a
+# Cyrillic-heavy part runs at about two characters a token.
+DUMP_PART_CHARS = 20_000
 
 
 def _die(message: str) -> NoReturn:
@@ -132,25 +136,24 @@ class Entry:
     block: Optional[dict] = None
 
 
-def entries(transcript: Path, since: Optional[datetime], past: bool = False) -> Iterator[Entry]:
-    """`since` is the first moment kept, or with `past` the last one dropped."""
+def entries(transcript: Path, since: Optional[datetime]) -> Iterator[Entry]:
     turn = 0
     for record in iter_records(transcript):
         if record.get("isSidechain"):
             continue
         stamp = record.get("timestamp")
         moment = parse_time(stamp)
-        if since is not None and moment is not None and (moment <= since if past else moment < since):
+        if since is not None and moment is not None and moment < since:
             continue
-        asked = operator_message(record)
         commented = artifact_comment(record)
-        if asked is not None:
+        asked = operator_message(record)
+        if commented is not None:
+            turn += 1
+            yield Entry(turn, "C", commented[1], commented[0])
+        elif asked is not None:
             turn += 1
             content, timestamp = asked
             yield Entry(turn, "Q", timestamp, question_text(content) or "(no text)")
-        elif commented is not None:
-            turn += 1
-            yield Entry(turn, "C", commented[1], commented[0])
         elif record.get("type") == "assistant":
             message = record.get("message")
             if not isinstance(message, dict) or message.get("model") == SYNTHETIC_MODEL:
@@ -182,6 +185,31 @@ def render(found: List[Entry], tools: bool, turns: bool, only: Optional[int]) ->
                 yield tool_line(entry.block, with_id=turns) + "\n"
         else:
             yield f"## {entry.kind} {entry.stamp}\n\n{entry.text}\n"
+
+
+def dump(found: List[Entry], session: str, directory: Path, limit: int) -> Iterator[str]:
+    """The `--turns` text in parts of at most `limit` characters, cut between
+    turns, a longer turn being a part of its own. A part is named by the
+    session's first timestamp so the files sort in time, and a re-dump replaces
+    the session's earlier parts."""
+    if not found:
+        _die(f"nothing to dump for session {session}")
+    turns = ["".join(c + "\n" for c in render(list(group), False, True, None)) for _, group in groupby(found, key=lambda e: e.turn)]
+    parts: List[str] = []
+    for text in turns:
+        if parts and len(parts[-1]) + len(text) <= limit:
+            parts[-1] += text
+        else:
+            parts.append(text)
+    short = session[:8]
+    stem = f"{found[0].stamp[:16].replace(':', '-')}-{short}"
+    directory.mkdir(parents=True, exist_ok=True)
+    for old in [*directory.glob(f"*-{short}.md"), *directory.glob(f"*-{short}-*.md")]:
+        old.unlink()
+    for number, text in enumerate(parts, start=1):
+        path = directory / (f"{stem}.md" if len(parts) == 1 else f"{stem}-{number}.md")
+        path.write_text(f"<!-- session {session} · part {number} of {len(parts)} -->\n\n{text}", encoding="utf-8")
+        yield f"{path}  {len(text)} chars"
 
 
 # --- One call -----------------------------------------------------------------
@@ -284,14 +312,20 @@ def main() -> int:
         help="the session .jsonl (default: found from CLAUDE_CODE_SESSION_ID)",
     )
     source.add_argument("--session", metavar="ID", help="the transcript of this session id")
-    start = parser.add_mutually_exclusive_group()
-    start.add_argument("--since", metavar="COMMIT", help="start at this commit's committer time")
-    start.add_argument("--after", metavar="TIMESTAMP", help="start just past this ISO timestamp")
+    parser.add_argument("--since", metavar="COMMIT", help="start at this commit's committer time")
     parser.add_argument("--tools", action="store_true", help="add one line per tool call")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--turns", action="store_true", help="open each turn with its tool-call count")
     mode.add_argument("--turn", type=int, metavar="N", help="print turn N alone, with its calls' ids")
     mode.add_argument("--call", metavar="ID", help="print one tool call's input and result in full")
+    mode.add_argument("--dump", type=Path, metavar="DIR", help="write the --turns text into DIR in parts")
+    parser.add_argument(
+        "--part-chars",
+        type=int,
+        default=DUMP_PART_CHARS,
+        metavar="N",
+        help=f"with --dump, the most characters a part holds (default {DUMP_PART_CHARS})",
+    )
     mode.add_argument(
         "--predecessors", action="store_true", help="list the other sessions' transcripts beside this one"
     )
@@ -314,17 +348,13 @@ def main() -> int:
         elif args.call:
             out = iter([call(transcript, args.call)])
         else:
-            if args.since:
-                since: Optional[datetime] = commit_time(args.since)
-            elif args.after:
-                since = parse_time(args.after)
-                if since is None:
-                    _die(f"not an ISO timestamp: {args.after!r}")
+            since = commit_time(args.since) if args.since else None
+            found = list(entries(transcript, since))
+            if args.dump:
+                out = dump(found, transcript.stem, args.dump, args.part_chars)
             else:
-                since = None
-            turns = args.turns or args.turn is not None
-            found = list(entries(transcript, since, past=bool(args.after)))
-            out = render(found, args.tools or args.turn is not None, turns, args.turn)
+                turns = args.turns or args.turn is not None
+                out = render(found, args.tools or args.turn is not None, turns, args.turn)
         for chunk in out:
             sys.stdout.write(chunk + "\n")
     except OSError as exc:

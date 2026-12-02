@@ -66,27 +66,31 @@ Covers: <session-id> through <timestamp>
 ```
 
 A mark says how far the file's sections reach, not what is left to read: Step 3
-reads covered transcripts too, and Step 5 folds in only what lies past a mark. A
-predecessor that was itself a reviver needs no mark for its own predecessor:
-what that one held is in the file already.
+reads covered sessions' dumps too, and Step 5 folds in only what lies past a
+mark. A predecessor that was itself a reviver needs no mark for its own
+predecessor: what that one held is in the file already.
 
 ## Step 3 — Read the conversation, then the branch
 
-Every transcript Step 1 listed is dumped, the covered ones before the
-predecessor as well as the predecessor:
+Every transcript Step 1 listed is dumped onto the branch, the covered ones
+before the predecessor as well as the predecessor, a rerun rewriting the same
+files:
 
 ```bash
-mkdir -p tmp/revive && python3 scripts/session-qa.py --session <id> --turns > tmp/revive/<id>.md
+python3 scripts/session-qa.py --session <id> --dump docs/remove-before-merging/revive/
 ```
 
-Then `Read` them, whole, newest first: every operator message, artifact comment
-and agent reply, each turn opened with its tool-call count. `revive.md`
-condenses the agent's replies, so a reviver holding only the summary has lost
-the conversation as it was said, while a dump costs a few tens of KB per hour of
-session, tool traffic being most of a transcript. Past about 100 KB of dumps
-read, the older ones are left to `revive.md`, and the report names them. Then
-the branch: `git log` against the base, the PR, the plan file under
-`docs/plans/` by its current name.
+A dump is the conversation as it was said — every operator message, artifact
+comment and agent reply, each turn opened with its tool-call count — where
+`revive.md` condenses the replies. It is cut between turns into parts of at most
+20,000 characters, each one `Read` takes whole, and named by when its session
+started, so the parts sort in time and outlive the container with the branch.
+
+`Read` the newest parts whole until about 40,000 characters are read. The older
+ones stay on the branch for a question that points into them, `revive.md`
+standing in for them meanwhile, and the report names them. Then the branch:
+`git log` against the base, the PR, the plan file under `docs/plans/` by its
+current name.
 
 Hold the picture against Step 5's sections and ask which ones the reading left
 blank or uncertain — usually State, or a decision taken between two replies.
@@ -113,8 +117,7 @@ the file whole only where the structure changes — a split into side files, a
 fold back.
 
 - **The `Covers:` lines first**: every one the old file carried, then the
-  predecessor's, through the timestamp of the last entry Step 3's output
-  printed.
+  predecessor's, through the timestamp of the last entry in its dump.
 - **Then `@.claude/skills/relay/summary.md`'s sections**, over everything the
   file now covers: the old file's sections folded together with what this
   reading added, never a second set beside them.
