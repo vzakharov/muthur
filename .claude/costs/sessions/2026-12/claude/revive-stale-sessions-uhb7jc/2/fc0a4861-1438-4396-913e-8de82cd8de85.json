@@ -1,15 +1,26 @@
 {
   "total": {
-    "inputTokens": 19,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 55825,
-    "cacheReadTokens": 1077735,
-    "outputTokens": 5656,
-    "thinkingTokens": 524,
-    "responses": 10,
-    "costUsd": 0.7753430000000001
+    "cacheWrite1hTokens": 92266,
+    "cacheReadTokens": 3056535,
+    "outputTokens": 16609,
+    "thinkingTokens": 4718,
+    "responses": 24,
+    "costUsd": 1.6818029999999997
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-02T09:16:04.130Z",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "analyst",
+        "comment": "rebuilding an hour-long session from its transcript is reading and condensing a conversation, not design"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "oriented",
     "endedOn": null,
@@ -30,22 +41,24 @@
   "branch": "claude/revive-stale-sessions-uhb7jc",
   "cwd": "/home/user/muthur",
   "openingPrompt": "/clear",
-  "prs": [],
+  "prs": [
+    281
+  ],
   "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
   "operator": null,
   "firstResponseAt": "2026-12-02T09:15:00.103Z",
-  "lastResponseAt": "2026-12-02T09:16:03.353Z",
+  "lastResponseAt": "2026-12-02T09:20:26.873Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 19,
+    "inputTokens": 47,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 55825,
-    "cacheReadTokens": 1077735,
-    "outputTokens": 5656,
-    "thinkingTokens": 524,
-    "responses": 10,
-    "costUsd": 0.7753430000000001
+    "cacheWrite1hTokens": 92266,
+    "cacheReadTokens": 3056535,
+    "outputTokens": 16609,
+    "thinkingTokens": 4718,
+    "responses": 24,
+    "costUsd": 1.6818029999999997
   },
   "subagents": {
     "inputTokens": 0,
@@ -59,14 +72,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 19,
+      "inputTokens": 47,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 55825,
-      "cacheReadTokens": 1077735,
-      "outputTokens": 5656,
-      "thinkingTokens": 524,
-      "responses": 10,
-      "costUsd": 0.7753430000000001
+      "cacheWrite1hTokens": 92266,
+      "cacheReadTokens": 3056535,
+      "outputTokens": 16609,
+      "thinkingTokens": 4718,
+      "responses": 24,
+      "costUsd": 1.6818029999999997
     }
   },
   "warnings": [],

@@ -65,21 +65,28 @@ session it was written from:
 Covers: <session-id> through <timestamp>
 ```
 
-The predecessor is read past its mark when it has one. A predecessor that was
-itself a reviver needs no mark for its own predecessor: what that one held is in
-the file already.
+A mark says how far the file's sections reach, not what is left to read: Step 3
+reads covered transcripts too, and Step 5 folds in only what lies past a mark. A
+predecessor that was itself a reviver needs no mark for its own predecessor:
+what that one held is in the file already.
 
 ## Step 3 — Read the conversation, then the branch
 
+Every transcript Step 1 listed is dumped, the covered ones before the
+predecessor as well as the predecessor:
+
 ```bash
-mkdir -p tmp/revive && python3 scripts/session-qa.py --session <id> --turns [--after <timestamp>] > tmp/revive/<id>.md
+mkdir -p tmp/revive && python3 scripts/session-qa.py --session <id> --turns > tmp/revive/<id>.md
 ```
 
-Then `Read` it, whole: every operator message, artifact comment and agent reply,
-each turn opened with its tool-call count. It is the predecessor's conversation
-minus the tool traffic, which is most of a transcript. Then the branch:
-`git log` against the base, the PR, the plan file under `docs/plans/` by its
-current name.
+Then `Read` them, whole, newest first: every operator message, artifact comment
+and agent reply, each turn opened with its tool-call count. `revive.md`
+condenses the agent's replies, so a reviver holding only the summary has lost
+the conversation as it was said, while a dump costs a few tens of KB per hour of
+session, tool traffic being most of a transcript. Past about 100 KB of dumps
+read, the older ones are left to `revive.md`, and the report names them. Then
+the branch: `git log` against the base, the PR, the plan file under
+`docs/plans/` by its current name.
 
 Hold the picture against Step 5's sections and ask which ones the reading left
 blank or uncertain — usually State, or a decision taken between two replies.
@@ -99,8 +106,11 @@ superseded.
 
 ## Step 5 — Write `revive.md`
 
-`docs/remove-before-merging/revive.md`, one file for the branch's whole history,
-rewritten whole by each revive rather than appended to — git keeps the last.
+`docs/remove-before-merging/revive.md`, one file and one set of sections for the
+branch's whole history. Each revive folds what lies past the `Covers:` marks
+into the sections already there, editing only the parts that change; it rewrites
+the file whole only where the structure changes — a split into side files, a
+fold back.
 
 - **The `Covers:` lines first**: every one the old file carried, then the
   predecessor's, through the timestamp of the last entry Step 3's output
@@ -142,4 +152,5 @@ next message is the answer to the quoted question, or a new one.
 A revived session is continued work (CLAUDE.md § "Plan mode & questions in web
 sessions"), and it does not keep `revive.md` current as it goes on: that would
 spend its own tokens on a summary nobody may read, which is the cost this skill
-exists to avoid. The next revive reads it past its `Covers:` mark instead.
+exists to avoid. The next revive folds this session's turns in past the marks
+instead.

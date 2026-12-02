@@ -78,7 +78,8 @@ the operator supply a session id.
   the transcripts a chain, so the newest uncovered one on the branch is it.
 - **`Covers: <id> through <timestamp>` lines** mark how far each transcript has
   been read, so a later revive continues past the mark rather than from zero.
-- **One `revive.md`, rewritten whole** — over relay's numbered `relay-<N>.md`.
+- **One `revive.md`, one set of sections** — over relay's numbered
+  `relay-<N>.md`; each revive edits in what lies past the marks.
 - **The summary format lives in `.claude/skills/relay/summary.md`**, shared by
   relay and revive.
 - **Flag name `MUTHUR_EXPERIMENTAL_REVIVE=on`**; it gates only the hints (the
