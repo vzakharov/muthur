@@ -7,17 +7,17 @@ paths:
 
 # Approving an action for cloud sessions
 
-**A rule in this file is not how a cloud session gets an approval.** Both files
-are project settings, part of the clone, and what reaches a cloud session from
-them is narrow:
+**A rule in the project's settings files is not how a cloud session gets an
+approval.** `.claude/settings.json` and `.claude/settings.local.json` are part
+of the clone, and what reaches a cloud session from them is narrow:
 
 - **`autoMode` is never read from them**, on any surface — the classifier reads
   it from user and managed settings only, so a checked-in repo cannot approve
   its own actions ([docs](https://code.claude.com/docs/en/auto-mode-config)). An
-  `autoMode` entry here is dead text.
+  `autoMode` entry in either file is dead text.
 - **`permissions.allow` applies only in a single-repository session outside a
   project**; a multi-repository session or a project thread reads none of the
-  file's permission rules, hooks or `env`
+  files' permission rules, hooks or `env`
   ([docs](https://code.claude.com/docs/en/settings)). Even where it applies,
   auto mode keeps only narrow rules, dropping broad ones such as `Bash(*)`.
 - **Observed beyond the docs:** in a cloud auto-mode session, a run spelled

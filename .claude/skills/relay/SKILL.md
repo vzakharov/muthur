@@ -30,7 +30,7 @@ addressed to the successor: a skill named bare (`go`, `handle`,
 `finalize and merge` — `@.claude/skills/CLAUDE.md` says why), prose, or both. It
 becomes the summary's Next step verbatim, and the summary dwells on what that
 message will need. With no argument, the Next step is the agent's own call under
-§ "Step 2"'s rule for it.
+`@.claude/skills/relay/summary.md`'s rule for it.
 
 ### Step 1 — Leave the branch resumable
 

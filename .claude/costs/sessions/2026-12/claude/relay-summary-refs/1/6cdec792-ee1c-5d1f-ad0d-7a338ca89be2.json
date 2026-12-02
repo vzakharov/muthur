@@ -1,0 +1,92 @@
+{
+  "total": {
+    "inputTokens": 14,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56859,
+    "cacheReadTokens": 618272,
+    "outputTokens": 3641,
+    "thinkingTokens": 648,
+    "responses": 6,
+    "costUsd": 0.6514023999999999
+  },
+  "estimate": {
+    "at": "2026-12-02T14:04:14.384Z",
+    "parts": [
+      {
+        "hours": 0.75,
+        "grade": "middle",
+        "role": "editor",
+        "comment": "two cross-reference fixes in agent-facing prose: locating the moved rule's home and rewording an ambiguous referent need care with the docs' conventions, not new design"
+      },
+      {
+        "hours": 0.25,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "branch, PR and land-prep passes for a small docs-shaped change"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T14:03:51.816Z",
+    "contextTokens": 107040,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 42342,
+      "cacheReadTokens": 63906,
+      "outputTokens": 577,
+      "thinkingTokens": 140,
+      "responses": 1,
+      "costUsd": 0.3630652
+    }
+  },
+  "sessionId": "6cdec792-ee1c-5d1f-ad0d-7a338ca89be2",
+  "branch": "claude/relay-summary-refs",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "Задача от Вовы (02.12, «да, одной сессией от muthur»): две правки в этом репо (muthur), найденные при синке в vzakharov/sc-hub (PR https://github.com/vzakharov/…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKoFYK1WjX4WRQm2kTT",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-02T14:03:47.596Z",
+  "lastResponseAt": "2026-12-02T14:04:18.780Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 14,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56859,
+    "cacheReadTokens": 618272,
+    "outputTokens": 3641,
+    "thinkingTokens": 648,
+    "responses": 6,
+    "costUsd": 0.6514023999999999
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 14,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56859,
+      "cacheReadTokens": 618272,
+      "outputTokens": 3641,
+      "thinkingTokens": 648,
+      "responses": 6,
+      "costUsd": 0.6514023999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
