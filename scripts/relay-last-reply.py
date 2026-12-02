@@ -41,6 +41,7 @@ from lib.session_transcript import (
     find_transcript,
     is_human,
     iter_records,
+    message_content,
     prompt_text,
 )
 
@@ -77,11 +78,11 @@ def turn_texts(transcript: Path) -> List[Tuple[bool, List[str]]]:
             if isinstance(prompt, str) and prompt:
                 current = prompt
                 if prompt not in turns:
-                    opener = prompt_text((record.get("message") or {}).get("content"))
+                    opener = prompt_text(message_content(record))
                     human = is_human(record.get("origin"))
                     turns[prompt] = (not human and KEEPALIVE_MARK in opener, [])
         elif record.get("type") == "assistant" and current is not None:
-            content = (record.get("message") or {}).get("content")
+            content = message_content(record)
             if not isinstance(content, list):
                 continue
             turns[current][1].extend(

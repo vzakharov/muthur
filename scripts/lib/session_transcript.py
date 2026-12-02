@@ -70,8 +70,7 @@ def iter_records(
     After `/clear` the client also appends the next session's records to the
     cleared one's file, each carrying that session's `sessionId`, so a record
     whose `sessionId` is not the file's name is another session's and is left
-    out."""
-    own = transcript.stem
+    out (`is_foreign`)."""
     with transcript.open(encoding="utf-8", errors="replace") as fh:
         for number, line in enumerate(fh, start=1):
             line = line.strip()
@@ -83,8 +82,18 @@ def iter_records(
                 if skipped is not None:
                     skipped(number, "unparseable")
                 continue
-            if isinstance(record, dict) and record.get("sessionId") in (None, own):
+            if isinstance(record, dict) and not is_foreign(record, transcript.stem):
                 yield record
+
+
+# `is_foreign` in `.claude/costs/lib/transcript.py` is the same predicate; the
+# costs tree is its own shipping group, so this copy is the one `scripts/`
+# carries, and `test_session_qa.py` holds the two equal.
+def is_foreign(record: object, session_id: Optional[str]) -> bool:
+    """Whether a record is another session's than `session_id`'s."""
+    if session_id is None or not isinstance(record, dict):
+        return False
+    return record.get("sessionId") not in (None, session_id)
 
 
 def is_human(origin: object) -> bool:

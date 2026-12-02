@@ -150,7 +150,8 @@ class TranscriptSources:
 
 def is_foreign(record: Any, session_id: Optional[str]) -> bool:
     """Whether a main-file record is another session's, per
-    `TranscriptSources.session_id`."""
+    `TranscriptSources.session_id`. `scripts/lib/session_transcript.py` carries
+    the same predicate, which `scripts/test_session_qa.py` holds equal."""
     if session_id is None or not isinstance(record, dict):
         return False
     return record.get("sessionId") not in (None, session_id)

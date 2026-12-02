@@ -413,7 +413,7 @@ class Failing(QaTestCase):
         self.assertIn("found by id", result.stdout)
 
 
-class TheCostLedgersEnvelope(unittest.TestCase):
+class TheCostLedgersCopies(unittest.TestCase):
     @unittest.skipUnless((COSTS / "lib" / "identity.py").is_file(), "no cost ledger in this tree")
     def test_the_pattern_is_the_ledgers_own(self) -> None:
         # Its own process: the ledger's `lib` package and `scripts/lib` share a name.
@@ -430,6 +430,30 @@ class TheCostLedgersEnvelope(unittest.TestCase):
             check=True,
         ).stdout.strip()
         self.assertEqual(ours, ledger)
+
+    @unittest.skipUnless((COSTS / "lib" / "transcript.py").is_file(), "no cost ledger in this tree")
+    def test_another_sessions_record_is_the_ledgers_own_call(self) -> None:
+        cases = (
+            "[({'sessionId': 'a'}, 'a'), ({'sessionId': 'b'}, 'a'), ({}, 'a'),"
+            " ({'sessionId': None}, 'a'), ({'sessionId': 'b'}, None), ('line', 'a')]"
+        )
+        source = "from lib.MODULE import is_foreign; print([is_foreign(r, s) for r, s in " + cases + "])"
+        ledger = subprocess.run(
+            [sys.executable, "-c", source.replace("MODULE", "transcript")],
+            cwd=COSTS,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        ours = subprocess.run(
+            [sys.executable, "-c", source.replace("MODULE", "session_transcript")],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        self.assertEqual(ours, ledger)
+        self.assertEqual(ours, "[False, True, False, False, False, False]")
 
 
 if __name__ == "__main__":
