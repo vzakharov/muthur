@@ -1,0 +1,88 @@
+{
+  "total": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56402,
+    "cacheReadTokens": 1199118,
+    "outputTokens": 6428,
+    "thinkingTokens": 577,
+    "responses": 11,
+    "costUsd": 0.8196836000000001
+  },
+  "estimate": {
+    "at": "2026-12-02T09:16:04.130Z",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "analyst",
+        "comment": "rebuilding an hour-long session from its transcript is reading and condensing a conversation, not design"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T09:15:09.175Z",
+    "contextTokens": 105521,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 39246,
+      "cacheReadTokens": 65558,
+      "outputTokens": 392,
+      "thinkingTokens": 25,
+      "responses": 1,
+      "costUsd": 0.33492760000000005
+    }
+  },
+  "sessionId": "fc0a4861-1438-4396-913e-8de82cd8de85",
+  "branch": "claude/revive-stale-sessions-uhb7jc",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "/clear",
+  "prs": [
+    281
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T09:15:00.103Z",
+  "lastResponseAt": "2026-12-02T09:16:12.761Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 56402,
+    "cacheReadTokens": 1199118,
+    "outputTokens": 6428,
+    "thinkingTokens": 577,
+    "responses": 11,
+    "costUsd": 0.8196836000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 21,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 56402,
+      "cacheReadTokens": 1199118,
+      "outputTokens": 6428,
+      "thinkingTokens": 577,
+      "responses": 11,
+      "costUsd": 0.8196836000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
