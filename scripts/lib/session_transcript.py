@@ -32,12 +32,14 @@ class TranscriptError(Exception):
     """The transcript cannot be located; each script turns this into its failure."""
 
 
-def find_transcript() -> Path:
-    """The running session's transcript, by `$CLAUDE_CODE_SESSION_ID`, which is
-    unique across project directories."""
-    session = os.environ.get("CLAUDE_CODE_SESSION_ID")
+def find_transcript(session: Optional[str] = None) -> Path:
+    """A session's transcript by its id, which is unique across project
+    directories — the running session's, `$CLAUDE_CODE_SESSION_ID`, by default."""
+    session = session or os.environ.get("CLAUDE_CODE_SESSION_ID")
     if not session:
         raise TranscriptError("no CLAUDE_CODE_SESSION_ID; name the transcript with --transcript")
+    if "/" in session or session.startswith("."):
+        raise TranscriptError(f"not a session id: {session!r}")
     found = sorted((Path.home() / ".claude" / "projects").glob(f"*/{session}.jsonl"))
     if len(found) != 1:
         raise TranscriptError(f"expected one transcript for session {session}, found {len(found)}")
@@ -111,3 +113,21 @@ def operator_message(record: dict) -> Optional[Tuple[object, str]]:
     if content is None:
         return None
     return content, str(timestamp or "")
+
+
+# The heading a comment sent to Claude from a published artifact opens with.
+ARTIFACT_COMMENT = "[Artifact comment"
+
+
+def artifact_comment(record: dict) -> Optional[Tuple[str, str]]:
+    """A comment sent to Claude from an artifact, as its text and timestamp, or
+    None. It opens a turn the way a prompt does, but on a `user` record no
+    operator typed, so `operator_message` passes it over; its heading is what
+    tells it from a tool result or a hook's context."""
+    if record.get("type") != "user" or record.get("isMeta") or is_human(record.get("origin")):
+        return None
+    message = record.get("message")
+    text = prompt_text(message.get("content") if isinstance(message, dict) else None).strip()
+    if not text.startswith(ARTIFACT_COMMENT):
+        return None
+    return text, str(record.get("timestamp") or "")

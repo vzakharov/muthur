@@ -221,6 +221,118 @@ class Since(QaTestCase):
         self.assertEqual(result.stdout, "")
 
 
+def tool_use_id(call_id: str, name: str, **tool_input: object) -> dict:
+    return {"type": "tool_use", "id": call_id, "name": name, "input": tool_input}
+
+
+def tool_result(call_id: str, content: object) -> dict:
+    return {
+        "type": "user",
+        "timestamp": "2026-10-01T10:00:41.000Z",
+        "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": call_id, "content": content}]},
+    }
+
+
+def artifact(text_: str, stamp: str = "2026-10-01T12:00:00.000Z") -> dict:
+    return {"type": "user", "timestamp": stamp, "message": {"role": "user", "content": text_}}
+
+
+class After(QaTestCase):
+    def test_starts_just_past_the_timestamp(self) -> None:
+        self.write(
+            prompt("before"),
+            said(text("at the mark"), stamp="2026-10-01T10:03:00.000Z"),
+            mid_turn("after"),
+        )
+        out = self.output("--after", "2026-10-01T10:03:00Z")
+        self.assertEqual(self.headings(out), ["Q"])
+        self.assertNotIn("at the mark", out)
+
+    def test_a_bad_timestamp_fails_loudly(self) -> None:
+        self.write(prompt("q"))
+        result = self.run_script("--transcript", str(self.transcript), "--after", "yesterday")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("yesterday", result.stderr)
+
+
+class Drilling(QaTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.write(
+            prompt("first"),
+            said(text("looking"), tool_use_id("toolu_1", "Bash", command="git log"), tool_use_id("toolu_2", "Read", file_path="/a")),
+            tool_result("toolu_1", "THE LOG"),
+            tool_result("toolu_2", [{"type": "text", "text": "THE FILE"}]),
+            prompt("second", stamp="2026-10-01T11:00:00.000Z"),
+            said(text("done"), stamp="2026-10-01T11:00:30.000Z"),
+        )
+
+    def test_turns_open_with_their_tool_call_counts(self) -> None:
+        out = self.output("--turns")
+        self.assertEqual(
+            [line for line in out.splitlines() if line.startswith("# ")],
+            ["# Turn 1 · 2 tool calls", "# Turn 2 · 0 tool calls"],
+        )
+        self.assertNotIn("git log", out)
+
+    def test_one_turn_alone_with_its_calls_ids(self) -> None:
+        out = self.output("--turn", "1")
+        self.assertIn("- Bash [toolu_1]: git log", out)
+        self.assertIn("- Read [toolu_2]: /a", out)
+        self.assertNotIn("second", out)
+
+    def test_one_call_in_full(self) -> None:
+        out = self.output("--call", "toolu_2")
+        self.assertIn("## Call Read toolu_2", out)
+        self.assertIn('"file_path": "/a"', out)
+        self.assertIn("THE FILE", out)
+        self.assertNotIn("THE LOG", out)
+
+    def test_an_unknown_call_fails_loudly(self) -> None:
+        result = self.run_script("--transcript", str(self.transcript), "--call", "toolu_9")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("toolu_9", result.stderr)
+
+
+class ArtifactComments(QaTestCase):
+    def test_a_comment_sent_from_an_artifact_is_printed_and_opens_a_turn(self) -> None:
+        self.write(
+            prompt("q"),
+            artifact("[Artifact comment sent to Claude] line 3: rename this"),
+            said(text("renamed"), stamp="2026-10-01T12:00:10.000Z"),
+        )
+        out = self.output("--turns")
+        self.assertEqual(self.headings(out), ["Q", "C", "A"])
+        self.assertIn("# Turn 2 · 0 tool calls", out)
+        self.assertIn("rename this", out)
+
+    def test_other_text_on_a_non_operator_record_stays_out(self) -> None:
+        self.write(prompt("q"), artifact("a hook's context"), {**artifact("[Artifact comment] meta"), "isMeta": True})
+        self.assertEqual(self.headings(self.output()), ["Q"])
+
+
+class Predecessors(QaTestCase):
+    def session(self, name: str, branch: str, *records: dict) -> None:
+        lines = [json.dumps({**r, "gitBranch": branch}) + "\n" for r in records]
+        (self.dir / f"{name}.jsonl").write_text("".join(lines))
+
+    def test_the_others_on_the_branch_oldest_first(self) -> None:
+        self.write(prompt("me"))
+        self.session("newer", "feat/x", prompt("second  cold\nsession", stamp="2026-10-02T09:00:00.000Z"))
+        self.session("older", "feat/x", prompt("first cold", stamp="2026-10-01T09:00:00.000Z"), prompt("again", stamp="2026-10-01T09:30:00.000Z"))
+        self.session("elsewhere", "feat/y", prompt("other branch"))
+        self.session("empty", "feat/x", {"type": "attachment", "timestamp": "2026-10-03T09:00:00.000Z", "attachment": {}})
+        repo = self.dir / "repo"
+        repo.mkdir()
+        subprocess.run(["git", "init", "-q", "-b", "feat/x"], cwd=repo, check=True)
+        lines = [line for line in self.output("--predecessors", cwd=repo).splitlines() if line]
+        self.assertEqual([line.split()[0] for line in lines], ["older", "newer"])
+        self.assertIn("2026-10-01T09:00:00.000Z → 2026-10-01T09:30:00.000Z  2 prompts", lines[0])
+        self.assertIn('"second cold session"', lines[1])
+        everywhere = [line for line in self.output("--predecessors", "--any-branch").splitlines() if line]
+        self.assertEqual(sorted(line.split()[0] for line in everywhere), ["elsewhere", "newer", "older"])
+
+
 class Failing(QaTestCase):
     def test_an_unknown_transcript(self) -> None:
         result = self.run_script("--transcript", str(self.dir / "missing.jsonl"))
