@@ -1,0 +1,75 @@
+{
+  "total": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 55825,
+    "cacheReadTokens": 1077735,
+    "outputTokens": 5656,
+    "thinkingTokens": 524,
+    "responses": 10,
+    "costUsd": 0.7753430000000001
+  },
+  "estimate": null,
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-02T09:15:09.175Z",
+    "contextTokens": 105521,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 39246,
+      "cacheReadTokens": 65558,
+      "outputTokens": 392,
+      "thinkingTokens": 25,
+      "responses": 1,
+      "costUsd": 0.33492760000000005
+    }
+  },
+  "sessionId": "fc0a4861-1438-4396-913e-8de82cd8de85",
+  "branch": "claude/revive-stale-sessions-uhb7jc",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "/clear",
+  "prs": [],
+  "url": "https://claude.ai/code/session_01WLCYzw5GbXykYgsvHaeP4L",
+  "operator": null,
+  "firstResponseAt": "2026-12-02T09:15:00.103Z",
+  "lastResponseAt": "2026-12-02T09:16:03.353Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 19,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 55825,
+    "cacheReadTokens": 1077735,
+    "outputTokens": 5656,
+    "thinkingTokens": 524,
+    "responses": 10,
+    "costUsd": 0.7753430000000001
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 55825,
+      "cacheReadTokens": 1077735,
+      "outputTokens": 5656,
+      "thinkingTokens": 524,
+      "responses": 10,
+      "costUsd": 0.7753430000000001
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
