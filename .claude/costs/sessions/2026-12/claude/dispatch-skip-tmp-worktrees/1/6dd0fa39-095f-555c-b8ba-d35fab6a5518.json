@@ -1,15 +1,26 @@
 {
   "total": {
-    "inputTokens": 23,
-    "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 63288,
-    "cacheReadTokens": 1065994,
-    "outputTokens": 4412,
-    "thinkingTokens": 1066,
-    "responses": 11,
-    "costUsd": 0.8078348
+    "inputTokens": 42,
+    "cacheWrite5mTokens": 97181,
+    "cacheWrite1hTokens": 66074,
+    "cacheReadTokens": 1825015,
+    "outputTokens": 7363,
+    "thinkingTokens": 1939,
+    "responses": 20,
+    "costUsd": 1.5269279999999998
   },
-  "estimate": null,
+  "estimate": {
+    "at": "2026-12-02T19:36:38.429Z",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "developer",
+        "comment": "tracing per-session state across the dispatcher, keepalive and worktree layouts takes someone who knows the hook plumbing; the edit itself is small"
+      }
+    ],
+    "comment": null
+  },
   "orientation": {
     "endedBy": "Edit",
     "endedOn": ".claude/hooks/dispatch.sh",
@@ -34,48 +45,48 @@
   "url": "https://claude.ai/code/session_01DaohkDmG4HpxskAzeVftMg",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T19:35:30.742Z",
-  "lastResponseAt": "2026-12-02T19:36:23.624Z",
+  "lastResponseAt": "2026-12-02T19:37:11.340Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 23,
+    "inputTokens": 30,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 63288,
-    "cacheReadTokens": 1065994,
-    "outputTokens": 4412,
-    "thinkingTokens": 1066,
-    "responses": 11,
-    "costUsd": 0.8078348
+    "cacheWrite1hTokens": 66074,
+    "cacheReadTokens": 1419203,
+    "outputTokens": 5546,
+    "thinkingTokens": 1163,
+    "responses": 14,
+    "costUsd": 0.9234726
   },
   "subagents": {
-    "inputTokens": 0,
-    "cacheWrite5mTokens": 0,
+    "inputTokens": 12,
+    "cacheWrite5mTokens": 97181,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 0,
-    "outputTokens": 0,
-    "thinkingTokens": 0,
-    "responses": 0,
-    "costUsd": 0.0
+    "cacheReadTokens": 405812,
+    "outputTokens": 1817,
+    "thinkingTokens": 776,
+    "responses": 6,
+    "costUsd": 0.6034554000000001
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 23,
-      "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 63288,
-      "cacheReadTokens": 1065994,
-      "outputTokens": 4412,
-      "thinkingTokens": 1066,
-      "responses": 11,
-      "costUsd": 0.8078348
+      "inputTokens": 42,
+      "cacheWrite5mTokens": 97181,
+      "cacheWrite1hTokens": 66074,
+      "cacheReadTokens": 1825015,
+      "outputTokens": 7363,
+      "thinkingTokens": 1939,
+      "responses": 20,
+      "costUsd": 1.5269279999999998
     }
   },
   "warnings": [],
   "compactions": [],
   "telemetry": {
-    "events": 11,
-    "matched": 11,
-    "matchedTableUsd": 0.8078348,
-    "matchedEventUsd": 0.8078348000000001,
+    "events": 20,
+    "matched": 20,
+    "matchedTableUsd": 1.5269279999999998,
+    "matchedEventUsd": 1.5269280000000003,
     "unseen": {}
   }
 }
