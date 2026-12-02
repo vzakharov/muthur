@@ -4,8 +4,9 @@ description: >-
   session, from the cold session's transcript and the branch — the summary a
   relay would have paid for up front, paid only when somebody comes back.
   Invoke as `/revive [<session-id>] [<follow-up>]` after `/clear`, in the same
-  container. Use when the operator types `/revive`, or takes up the `/clear`,
-  then `/revive` that the cold-cache stop or the keepalive's last wake offers.
+  container — or anywhere on the web, given the cold session's `session_…` id.
+  Use when the operator types `/revive`, or takes up the `/clear`, then
+  `/revive` that the cold-cache stop or the keepalive's last wake offers.
 ---
 
 `/relay park` writes a session's summary before anyone knows whether it will be
@@ -25,7 +26,8 @@ offer this way back; the skill itself runs whenever it is typed.
 The argument is the follow-up: what the operator would have typed next in the
 predecessor, a skill in it named bare. A first token naming a transcript —
 `session-qa.py --session <token>` finds it — is instead an override of Step 1's
-pick, and the follow-up is what comes after it.
+pick, and the follow-up is what comes after it. A web session id (`session_…`)
+is such a token too, read from the server rather than from disk (Step 1).
 
 ## Step 1 — Find the predecessor
 
@@ -47,6 +49,13 @@ opening prompt. Drop those `revive.md` covers through their last timestamp (Step
 - **None** → `--any-branch` shows whether the predecessor sat on another branch
   (one never renamed past its auto-branch, say); report what it shows and stop
   rather than reviving work from another branch.
+
+**A `session_…` argument names a web session**, whose transcript the Claude Code
+Remote tools read from the server from any container: a subagent pages it with
+`list_events` into `tmp/revive/`, per `@.claude/skills/relay/SKILL.md` § "The
+predecessor's transcript", and the steps below read that instead of a dump. That
+is how a new session on another VM revives a cold one: opened on the cold one's
+branch with `/revive <session id>` as its prompt, it needs no relay summary.
 
 **No transcript on disk** — the container was replaced after all — is the
 experiment's answer, and the report says so first. On the web the same web
