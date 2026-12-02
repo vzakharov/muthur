@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 14,
+    "inputTokens": 30,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 56859,
-    "cacheReadTokens": 618272,
-    "outputTokens": 3641,
-    "thinkingTokens": 648,
-    "responses": 6,
-    "costUsd": 0.6514023999999999
+    "cacheWrite1hTokens": 71333,
+    "cacheReadTokens": 1382635,
+    "outputTokens": 5447,
+    "thinkingTokens": 845,
+    "responses": 12,
+    "costUsd": 0.956251
   },
   "estimate": {
     "at": "2026-12-02T14:04:14.384Z",
@@ -47,22 +47,24 @@
   "branch": "claude/relay-summary-refs",
   "cwd": "/home/user/muthur",
   "openingPrompt": "Задача от Вовы (02.12, «да, одной сессией от muthur»): две правки в этом репо (muthur), найденные при синке в vzakharov/sc-hub (PR https://github.com/vzakharov/…",
-  "prs": [],
+  "prs": [
+    282
+  ],
   "url": "https://claude.ai/code/session_016Z4TKoFYK1WjX4WRQm2kTT",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-02T14:03:47.596Z",
-  "lastResponseAt": "2026-12-02T14:04:18.780Z",
+  "lastResponseAt": "2026-12-02T14:04:45.974Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 14,
+    "inputTokens": 30,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 56859,
-    "cacheReadTokens": 618272,
-    "outputTokens": 3641,
-    "thinkingTokens": 648,
-    "responses": 6,
-    "costUsd": 0.6514023999999999
+    "cacheWrite1hTokens": 71333,
+    "cacheReadTokens": 1382635,
+    "outputTokens": 5447,
+    "thinkingTokens": 845,
+    "responses": 12,
+    "costUsd": 0.956251
   },
   "subagents": {
     "inputTokens": 0,
@@ -76,14 +78,14 @@
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 14,
+      "inputTokens": 30,
       "cacheWrite5mTokens": 0,
-      "cacheWrite1hTokens": 56859,
-      "cacheReadTokens": 618272,
-      "outputTokens": 3641,
-      "thinkingTokens": 648,
-      "responses": 6,
-      "costUsd": 0.6514023999999999
+      "cacheWrite1hTokens": 71333,
+      "cacheReadTokens": 1382635,
+      "outputTokens": 5447,
+      "thinkingTokens": 845,
+      "responses": 12,
+      "costUsd": 0.956251
     }
   },
   "warnings": [],
