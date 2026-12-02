@@ -86,7 +86,7 @@ comment and agent reply, each turn opened with its tool-call count — where
 20,000 characters, each one `Read` takes whole, and named by when its session
 started, so the parts sort in time and outlive the container with the branch.
 
-`Read` the newest parts whole until about 40,000 characters are read. The older
+`Read` the newest parts whole until about 20,000 characters are read. The older
 ones stay on the branch for a question that points into them, `revive.md`
 standing in for them meanwhile, and the report names them. Then the branch:
 `git log` against the base, the PR, the plan file under `docs/plans/` by its
