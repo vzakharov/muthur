@@ -15,7 +15,8 @@ worth keeping warm is the operator's call — so the entry is `opt-in: ask`.
   **The cost, which is why it is asked:** a background watcher on every idle
   turn; `MUTHUR_CACHE_KEEPALIVE_RENEWALS` (default 0, at most 5 recommended)
   renewals per idle spell, each a visible line in chat; and the wake after them
-  runs `/relay park`, which commits a summary file to the branch. Only a
+  runs `/relay park`, which commits a summary file to the branch — or, under
+  `MUTHUR_EXPERIMENTAL_REVIVE=on`, points at `/revive` (G2) instead. Only a
   one-hour cache is kept, read off the session's own cache writes. Arrives with
   one `.claude/settings.json` `UserPromptSubmit` entry to merge and a
   `scripts/vet.sh` loop entry running `test_keepalive.py`; a no deletes the
