@@ -32,7 +32,7 @@ from lib.pricing import UnpricedError, summarise_transcript
 from lib.restart import context_of, read_history
 from lib.rows import telemetry_path
 from lib.shape import ShapeError
-from lib.transcript import TranscriptSources, main_chain_model, subagents_of
+from lib.transcript import main_chain_model, sources_of
 
 COSTS = Path(__file__).resolve().parent
 PROJECTS = Path.home() / ".claude" / "projects"
@@ -49,10 +49,7 @@ def transcript_of(session_id: str, projects: Path) -> Optional[Path]:
 
 def figures(transcript: Path, prices: PriceTable, events: Optional[Path] = None) -> str:
     cost = summarise_transcript(
-        TranscriptSources(
-            main=transcript.read_text(encoding="utf-8"),
-            subagents=subagents_of(transcript),
-        ),
+        sources_of(transcript),
         prices,
         transcript.stem,
         events=events_at(events) if events is not None else None,

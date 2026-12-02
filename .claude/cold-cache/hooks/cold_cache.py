@@ -45,6 +45,10 @@ MERGE_GATE = ROOT / ".claude" / "merge-gate" / "hooks" / "merge_gate.py"
 MERGE_GATE_DECLINED = "merge_gate_declined"
 DEFAULT_MIN_USD = 0.30
 DEFAULT_MARGIN = 0.10
+# `REVIVE` in `.claude/keepalive/hooks/keepalive.py` too, the way back both
+# offer under `MUTHUR_EXPERIMENTAL_REVIVE=on`; the keepalive's tests hold the two
+# equal.
+REVIVE = "/clear, then /revive"
 
 # The commands a cold cache lets through: the ways on that shed context, and the
 # built-ins that make no model request over this session's context, aliases
@@ -168,18 +172,20 @@ def unpriced_offer(context: int) -> str:
     return f"Continuing re-caches {kilo(context)} tokens; this model has no row in the price table to price either way."
 
 
-def stop_text(offer: str, images: int) -> str:
+def stop_text(offer: str, images: int, revive: bool = False) -> str:
     lines = [
         "🪫 PROMPT CACHE EXPIRED.",
         offer,
         f'Consider starting a new session, or send any message to continue here. A bare "{RESEND}" will do.',
     ]
+    if revive:
+        lines.append(f"Or type {REVIVE} to rebuild this session in a fresh one from its transcript.")
     if images:
         lines.append(f'Its attached images ({images}) go with "{RESEND}" too.')
     return " ".join(lines)
 
 
-def reason(context: int, priced: Optional[Session], claude_code_usd: Optional[float], images: int) -> str:
+def reason(context: int, priced: Optional[Session], claude_code_usd: Optional[float], images: int, revive: bool) -> str:
     if priced is not None:
         saving = fresh_saving_over(priced, SLICE)
         # Stopped only on a positive saving over `SLICE`, so it does break even.
@@ -189,7 +195,7 @@ def reason(context: int, priced: Optional[Session], claude_code_usd: Optional[fl
         offer = estimated_offer(claude_code_usd, context)
     else:
         offer = unpriced_offer(context)
-    return stop_text(offer, images)
+    return stop_text(offer, images, revive)
 
 
 def price(transcript: Path, history: History, context: int, project: Path) -> Optional[Session]:
@@ -233,7 +239,9 @@ def resent(state: State) -> Verdict:
     )
 
 
-def on_prompt(event: Dict[str, Any], state: State, min_usd: float, margin: float, project: Path) -> Verdict:
+def on_prompt(
+    event: Dict[str, Any], state: State, min_usd: float, margin: float, project: Path, revive: bool = False
+) -> Verdict:
     prompt = event.get("prompt") or ""
     if prompt.strip() == RESEND:
         return resent(state)
@@ -268,7 +276,7 @@ def on_prompt(event: Dict[str, Any], state: State, min_usd: float, margin: float
     state.dir.mkdir(parents=True, exist_ok=True)
     images = keep_images(event, state, since=last_at or 0.0)
     state.blocked.write_text(json.dumps({"after": history.last.message_id, "prompt": prompt, "images": images}))
-    return Verdict(block=reason(context, priced, claude_code_usd, len(images)))
+    return Verdict(block=reason(context, priced, claude_code_usd, len(images), revive))
 
 
 def main() -> None:
@@ -294,7 +302,8 @@ def main() -> None:
     if kind == "SessionStart":
         on_session_start(event, state)
     elif kind == "UserPromptSubmit":
-        verdict = on_prompt(event, state, min_usd, margin, project)
+        revive = os.environ.get("MUTHUR_EXPERIMENTAL_REVIVE") == "on"
+        verdict = on_prompt(event, state, min_usd, margin, project, revive)
         if verdict.block is not None:
             print(json.dumps({"decision": "block", "reason": verdict.block}))
         elif verdict.context is not None:

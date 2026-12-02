@@ -124,6 +124,18 @@
   - **Pulls in:** `/from-branch`, `/go`, `/finalize`,
     `scripts/relay-last-reply.py`, `scripts/lib/session_transcript.py` (G4)
   - **Disposition:** adopt
+- `/revive` — Experimental. After `/clear`, rebuild a session whose prompt cache
+  went cold from its transcript and the branch, drilling into single turns and
+  tool calls only where the conversation leaves a hole, into a committed
+  `docs/remove-before-merging/revive.md` whose `Covers:` marks let the next
+  revive read each transcript only past them. The summary is paid for only when
+  somebody comes back. Its sections are `/relay`'s, in `relay/summary.md`.
+  - **Requires:** `python3`; the cold session's transcript still in the
+    container, which is what makes it experimental
+  - **Pulls in:** `/relay`, `/from-branch`, `scripts/session-qa.py` (G4);
+    offered by the cold-cache guard (G9) and the keepalive (G10) under
+    `MUTHUR_EXPERIMENTAL_REVIVE=on`
+  - **Disposition:** adopt
 - `/handle` — Pick up a branch and do what it needs: attach, read off whether it
   carries an approved plan, a plan still under review, or feedback on shipped
   code, run that lane, land-prep only if asked. The target defaults to the

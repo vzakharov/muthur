@@ -136,10 +136,35 @@ class TranscriptSources:
     written to a **separate file**, so a reading that opens only the main
     transcript prices the session short by however much it delegated — silently,
     since the shortfall looks exactly like a session that delegated nothing.
+
+    `session_id` is the session the main file belongs to: after `/clear` the
+    client goes on appending the next session's records to the cleared one's
+    file, so a main-file record carrying another `sessionId` is that session's
+    and is left out. None reads every record.
     """
 
     main: str
     subagents: Sequence[str] = ()
+    session_id: Optional[str] = None
+
+
+def is_foreign(record: Any, session_id: Optional[str]) -> bool:
+    """Whether a main-file record is another session's, per
+    `TranscriptSources.session_id`. `scripts/lib/session_transcript.py` carries
+    the same predicate, which `scripts/test_session_qa.py` holds equal."""
+    if session_id is None or not isinstance(record, dict):
+        return False
+    return record.get("sessionId") not in (None, session_id)
+
+
+def sources_of(transcript: Path, session_id: Optional[str] = None) -> TranscriptSources:
+    """A session's transcripts, read from its main file's path; the session is
+    the one the file is named after unless `session_id` names it."""
+    return TranscriptSources(
+        main=transcript.read_text(encoding="utf-8"),
+        subagents=subagents_of(transcript),
+        session_id=session_id or transcript.stem,
+    )
 
 
 def subagents_of(main: Path) -> List[str]:

@@ -19,10 +19,10 @@ from lib.tally import Rates
 from lib.transcript import (
     SYNTHETIC_MODEL,
     Response,
-    TranscriptSources,
+    is_foreign,
     is_response_record,
     parse_response,
-    subagents_of,
+    sources_of,
 )
 
 # What the transcript cannot tell, as estimates: what the relay's summary turn
@@ -166,14 +166,16 @@ def context_of(response: Response) -> int:
 
 def own_responses(transcript: Path) -> Iterator[Optional[Response]]:
     """The session's own responses, each once, with None at each compaction
-    boundary: sidechains and `<synthetic>` records are another agent's and no
-    model's."""
+    boundary: sidechains are another agent's, `<synthetic>` records no model's,
+    and `is_foreign` records another session's."""
     seen = set()
     for line in transcript.read_text(encoding="utf-8").splitlines():
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue  # the line Claude Code is still writing
+        if is_foreign(record, transcript.stem):
+            continue
         if is_boundary(record):
             yield None
             continue
@@ -237,9 +239,8 @@ def own_orientation(transcript: Path, prices: PriceTable) -> Tuple[bool, Optiona
     """Whether `/relay` started this session, and what its orientation cost —
     subagents included, as the ledger measures it. Unmeasured when any response
     has no rates."""
-    sources = TranscriptSources(transcript.read_text(encoding="utf-8"), subagents_of(transcript))
     try:
-        cost = summarise_transcript(sources, prices, "")
+        cost = summarise_transcript(sources_of(transcript), prices, "")
     except UnpricedError:
         return False, None
     return relayed(cost.opening_prompt), acted(cost.orientation)

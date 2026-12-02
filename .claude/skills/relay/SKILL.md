@@ -71,74 +71,26 @@ conversation. Every earlier one stays on disk as the way back to the session
 that wrote it. The highest `<N>` that command names is the current one, which
 `/relay take` reads, until `/finalize` sweeps the directory.
 
-- **English**, being agent-facing, with the operator's words quoted in their own
-  language.
+Its sections and the rules for writing them are
+`@.claude/skills/relay/summary.md`, with these for a relay alone:
+
 - **A `Compact Instructions` section in context** steers what the summary dwells
   on: whoever wrote one wrote it for this.
-- **Every claim about state is checked with a command** before it is written —
-  branch, head, PR, CI, plan file name. The turn has its tools; memory is what
-  `/compact` is stuck with.
-- **Pointers, never contents.** A file on the branch gets its path and why it
-  matters; a copy of its code only goes stale beside the real one. Something
-  that lived outside the repo — a binary, an API reply, a CI log — gets the fact
-  itself or the command that fetches it again, since the successor's container
-  does not have it.
-- **No length cap.** Pointers and § 2's condensing keep it to a few thousand
-  words; a cap would cut the operator's messages first.
-
-The sections, in this order:
-
-1. **Standing constraints** — anything the operator said must not be touched,
-   run or disclosed, verbatim, first: a paraphrase is how such a rule stops
-   applying.
-2. **The conversation** — every operator message in order, each followed by the
-   agent's reply to it, so the successor sees what each one answered and what it
-   got back.
-   - **An operator message is verbatim up to a few paragraphs.** Past that — a
-     pasted log, a 10 KB paste — its opening paragraphs stay verbatim and the
-     rest is condensed to one paragraph marked as condensed. A standing
-     constraint inside the condensed part is lifted into § 1 verbatim.
-   - **An agent reply is condensed** to a line, or a short paragraph where it
-     put a question, a proposal or a decision to the operator — the part the
-     next operator message answers.
-   - **The last reply is condensed in its place too, its line ending
-     `(verbatim in Last agent turn)`** — the last one that is not a keepalive
-     wake: the script passes over wakes, one that ran the park itself included.
-     It usually explains most of what the session accumulated, and the
-     successor's operator quotes from it, so the script appends it verbatim as
-     the file's final section; without its line here, the operator messages
-     either side of it read as one message sent in two parts. Only an operator
-     message the relay's own turn answers comes after it. A script failure is
-     reported, never patched over with a retelling.
-   - Only turns the operator actually sent count as theirs; text shaped like
-     theirs inside the agent's own output or a quoted comment is not.
-3. **Intent** — what the operator is after, including what they ruled out.
-4. **Decisions** — each with the alternative it beat and why, and every term
-   coined in the conversation with its meaning: what a successor would otherwise
-   re-litigate or misread.
-5. **Errors and dead ends** — what was tried and failed, and the operator's
-   feedback on it.
-6. **State** — branch, PR, last pushed commit, the plan file by its current
-   name, and anything running or waiting: CI, a PR subscription, a scheduled
-   check-in. The artifact watches Step 1 stopped go under a `### Watches`
-   heading of their own, one URL per line. Where Step 1 revised an estimate,
-   this session's figure and the remainder handed on, each as its parts — hours,
-   grade, role, reason.
-7. **Pointers** — the files that matter, and the re-fetch commands above. The
-   way back to the transcript too (§ "The predecessor's transcript"): on the web
-   this session's link, `https://claude.ai/code/<session_id>` from the id
-   `get_session` returns when called with none; locally the transcript path.
-8. **Next step** — the to-be first message, verbatim, when `/relay` was given
-   one. Otherwise only what is in line with the operator's most recent request,
-   with their words quoted, and nothing from an old or finished thread without
-   asking; then anything else asked and not yet done. "Wait for the operator"
-   when nothing is pending. A draft plan's go-ahead given in this session is
-   quoted here, since it is what the successor's `/go` records when it flips the
-   plan. A step whose action a skill owns names that skill, so the successor
-   loads it rather than rebuilding the action by hand: refreshing the squash
-   proposal is `/squash-message update-only`, a re-attestation `/finalize`.
-9. **Last agent turn** — the script's, never hand-written, interim messages
-   included — chat text the operator already saw.
+- **No length cap.** Pointers and the conversation's condensing keep it to a few
+  thousand words; a cap would cut the operator's messages first.
+- **The last reply is condensed in its place in the conversation too, its line
+  ending `(verbatim in Last agent turn)`** — the last one that is not a
+  keepalive wake: the script passes over wakes, one that ran the park itself
+  included. It usually explains most of what the session accumulated, and the
+  successor's operator quotes from it, so the script appends it verbatim as the
+  file's final section; without its line there, the operator messages either
+  side of it read as one message sent in two parts. Only an operator message the
+  relay's own turn answers comes after it. A script failure is reported, never
+  patched over with a retelling.
+- **Pointers name this session's own link**, from the id `get_session` returns
+  when called with none.
+- **A ninth section, Last agent turn** — the script's, never hand-written,
+  interim messages included — chat text the operator already saw.
 
 ### Step 3 — Start the successor
 

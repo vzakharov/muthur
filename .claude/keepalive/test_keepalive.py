@@ -218,6 +218,23 @@ class WhenTheWatcherWakesTheSession(HookCase):
         self.assertIn("last wake (2 renewals spent)", out)
         self.assertIn("Do not start the watcher again", out)
 
+    def test_under_the_experimental_revive_the_last_wake_points_at_it_and_commits_nothing(self) -> None:
+        self.session(ago=1)
+        self.wake()
+        out, _ = self.prompt(self.notice(), {"MUTHUR_EXPERIMENTAL_REVIVE": "on"})
+        self.assertIn("last wake (0 renewals spent)", out)
+        self.assertIn("expires in about 5 minutes", out)
+        self.assertIn("`/clear, then /revive`", out)
+        self.assertIn("Do not park it and do not start the watcher again", out)
+        self.assertNotIn("/relay park", out)
+
+    @unittest.skipUnless((HERE.parent / "cold-cache").is_dir(), "no cold-cache guard in this tree")
+    def test_the_way_back_is_the_cold_cache_guards_own(self) -> None:
+        sys.path.insert(0, str(HERE.parent / "cold-cache" / "hooks"))
+        import cold_cache
+
+        self.assertEqual(keepalive.REVIVE, cold_cache.REVIVE)
+
 
 class WhenTheBranchsPrHasLanded(HookCase):
     def test_no_watcher_is_asked_for(self) -> None:
