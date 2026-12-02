@@ -10,11 +10,11 @@ Usage:
 
 An operator message is `## Q <timestamp>` with its text verbatim, an assistant
 text block is `## A <timestamp>`, and a comment sent to Claude from an artifact
-`## C <timestamp>`, condensed to the comment and where it was left. Thinking, tool results, hook context, skill bodies,
-keepalive wakes, subagents' records and their hand-backs are left out. A typed
-slash command, which the client stores in an envelope, is printed as
-`/<name> <args>`. `--tools` adds one line per tool call, between the texts it
-fell among.
+`## C <timestamp>`, condensed to the comment and where it was left. Thinking,
+tool results, hook context, skill bodies, keepalive wakes, subagents' records
+and their hand-backs are left out. A typed slash command, which the client
+stores in an envelope, is printed as `/<name> <args>`. `--tools` adds one line
+per tool call, between the texts it fell among.
 
 The whole transcript is printed by default, since the request usually opens it,
 well before any commit that could cut it. `--since COMMIT` starts at that
@@ -25,8 +25,7 @@ operator message or artifact comment and what followed it — with a
 `# Turn <n> · <k> tool calls` line; `--turn N` prints that turn alone with its
 calls and their ids; `--call ID` prints one call's input and result in full.
 `--dump DIR` writes the `--turns` text into DIR in parts a `Read` takes whole,
-printing each part's path.
-`--predecessors` lists the other sessions' transcripts beside this one whose
+printing each part's path. `--predecessors` lists the other sessions' transcripts beside this one whose
 last record is on the checked-out branch, oldest first.
 
 The checkpoint reviewer (`go/review.md`) reads the transcript through this: it can

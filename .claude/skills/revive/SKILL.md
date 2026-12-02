@@ -72,9 +72,8 @@ predecessor: what that one held is in the file already.
 
 ## Step 3 — Read the conversation, then the branch
 
-Every transcript Step 1 listed is dumped onto the branch, the covered ones
-before the predecessor as well as the predecessor, a rerun rewriting the same
-files:
+Every transcript Step 1 listed is dumped onto the branch, covered ones included,
+a rerun rewriting the same files:
 
 ```bash
 python3 scripts/session-qa.py --session <id> --dump docs/remove-before-merging/revive/
@@ -82,9 +81,9 @@ python3 scripts/session-qa.py --session <id> --dump docs/remove-before-merging/r
 
 A dump is the conversation as it was said — every operator message, artifact
 comment and agent reply, each turn opened with its tool-call count — where
-`revive.md` condenses the replies. It is cut between turns into parts of at most
-20,000 characters, each one `Read` takes whole, and named by when its session
-started, so the parts sort in time and outlive the container with the branch.
+`revive.md` condenses the replies. It is cut between turns into parts a `Read`
+takes whole, named by when its session started, so the parts sort in time and
+outlive the container with the branch.
 
 `Read` the newest parts whole until about 20,000 characters are read. The older
 ones stay on the branch for a question that points into them, `revive.md`
@@ -110,11 +109,10 @@ superseded.
 
 ## Step 5 — Write `revive.md`
 
-`docs/remove-before-merging/revive.md`, one file and one set of sections for the
-branch's whole history. Each revive folds what lies past the `Covers:` marks
-into the sections already there, editing only the parts that change; it rewrites
-the file whole only where the structure changes — a split into side files, a
-fold back.
+`docs/remove-before-merging/revive.md`, one file for the branch's whole history.
+Each revive folds what lies past the `Covers:` marks into the sections already
+there, editing only the parts that change; it rewrites the file whole only where
+the structure changes — a split into side files, a fold back.
 
 - **The `Covers:` lines first**: every one the old file carried, then the
   predecessor's, through the timestamp of the last entry in its dump.

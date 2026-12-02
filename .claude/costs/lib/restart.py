@@ -166,8 +166,8 @@ def context_of(response: Response) -> int:
 
 def own_responses(transcript: Path) -> Iterator[Optional[Response]]:
     """The session's own responses, each once, with None at each compaction
-    boundary: sidechains, `<synthetic>` records and records of another session
-    (`is_foreign`) are another agent's, no model's and another session's."""
+    boundary: sidechains are another agent's, `<synthetic>` records no model's,
+    and `is_foreign` records another session's."""
     seen = set()
     for line in transcript.read_text(encoding="utf-8").splitlines():
         try:
