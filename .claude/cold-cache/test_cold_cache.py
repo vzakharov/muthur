@@ -233,12 +233,15 @@ class WhenAPromptIsStopped(HookCase):
         )
         self.assertIsNotNone(self.prompt())
 
-    def test_the_experimental_revive_offers_the_bare_command(self) -> None:
+    def test_the_stop_offers_the_bare_revive_where_the_skill_ships(self) -> None:
         self.session()
-        out = self.prompt(env={"MUTHUR_EXPERIMENTAL_REVIVE": "on"})
-        self.assertEqual(out, hook.stop_text(DEFAULT_OFFER, 0, revive=True))
-        self.assertIn("/clear, then /revive to rebuild", out or "")
-        self.assertNotIn("/revive", hook.stop_text(DEFAULT_OFFER, 0))
+        self.assertIn("Or type /clear, then /revive to pick this session up", self.prompt() or "")
+        shipped = hook.REVIVE_SKILL
+        hook.REVIVE_SKILL = self.root / "no-such-skill.md"
+        try:
+            self.assertNotIn("/revive", hook.stop_text(DEFAULT_OFFER, 0))
+        finally:
+            hook.REVIVE_SKILL = shipped
 
     def test_off_disables_both_halves(self) -> None:
         self.session()

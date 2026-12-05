@@ -206,27 +206,27 @@ PARK_ASK = "the operator's message asks to park the session (\"запаркуй\
 RELAY_PARK = "run `/relay park` per `.claude/skills/relay/SKILL.md`"
 PARK = f"If {PARK_ASK}, {RELAY_PARK}."
 # `REVIVE` in `.claude/cold-cache/hooks/cold_cache.py` too, the way back both
-# offer under `MUTHUR_EXPERIMENTAL_REVIVE=on`; the tests hold the two equal.
+# offer; the tests hold the two equal.
 REVIVE = "/clear, then /revive"
 
 
-def last_wake(renewals: int, lead: int, revive: bool) -> str:
-    if not revive:
+def last_wake(renewals: int, park: bool) -> str:
+    if park:
         return (
             f"{MARK}, last wake ({renewals} renewals spent): the prompt cache is about to expire"
             f" on an idle session, so {RELAY_PARK}:"
-            " commit the summary, start no session, and end the reply with the `/relay take <branch>`"
-            " line. Do not start the watcher again."
+            " commit the summary, start no session, and end the reply with the report `/relay park`"
+            " gives. Do not start the watcher again."
         )
-    # `/revive` writes the summary later, in a fresh session, and only if
-    # somebody comes back, so this wake commits nothing.
-    minutes = max(1, round(lead / 60))
+    # `/revive` writes the summary only if somebody comes back, so this wake
+    # commits nothing. Its own reply renews the cache for a full hour, the only
+    # TTL a watcher is ever started for.
     return (
-        f"{MARK}, last wake ({renewals} renewals spent): the prompt cache expires in about {minutes}"
-        " minutes on an idle session. Do not park it and do not start the watcher again. Reply in the"
-        " conversation's language with one line and nothing else: when the cache expires, and that"
-        f" the way back after that is `{REVIVE}`"
-        f' (e.g. "🕯 the cache expires in ~{minutes} min · after that: {REVIVE}").'
+        f"{MARK}, last wake ({renewals} renewals spent): this reply renews the prompt cache for one"
+        " last hour on an idle session. Do not park it and do not start the watcher again. Reply in"
+        " the conversation's language with one line and nothing else: that the cache expires in"
+        f" about an hour, and that the way back after that is `{REVIVE}`"
+        f' (e.g. "🕯 the cache expires in ~1 h · after that: {REVIVE}").'
     )
 
 
@@ -237,8 +237,7 @@ def context(
     renewals: int,
     session: str,
     transcript: str,
-    lead: int = DEFAULT_LEAD,
-    revive: bool = False,
+    park: bool = True,
 ) -> Optional[str]:
     if alive:
         return (
@@ -263,7 +262,7 @@ def context(
             f" or when {PARK_ASK}: then {RELAY_PARK} instead."
         )
     if spent > renewals:
-        return last_wake(renewals, lead, revive)
+        return last_wake(renewals, park)
     return (
         f"{MARK}, renewal {spent} of {renewals}: this turn exists only to keep the prompt cache warm, so "
         + start_line(session, transcript)
@@ -282,8 +281,7 @@ def on_prompt(
     renewals: int,
     session: str,
     transcript: str,
-    lead: int = DEFAULT_LEAD,
-    revive: bool = False,
+    park: bool = True,
 ) -> Optional[str]:
     alive = running(state)
     # Only a turn that would start a watcher or park asks; a live watcher's
@@ -292,7 +290,7 @@ def on_prompt(
     data = state.read()
     if MARK not in prompt:
         data["wakes"] = 0
-    out = context(data, alive, done, renewals, session, transcript, lead, revive)
+    out = context(data, alive, done, renewals, session, transcript, park)
     data["fired"] = False
     state.write(data)
     return out
@@ -335,9 +333,9 @@ def main() -> int:
     if event.get("hook_event_name") != "UserPromptSubmit" or not safe(session):
         return 0
     state = State(home, session)
-    revive = os.environ.get("MUTHUR_EXPERIMENTAL_REVIVE") == "on"
+    park = os.environ.get("MUTHUR_CACHE_KEEPALIVE_PARK") != "off"
     out = on_prompt(
-        state, project, event.get("prompt") or "", renewals, session, event.get("transcript_path") or "", lead, revive
+        state, project, event.get("prompt") or "", renewals, session, event.get("transcript_path") or "", park
     )
     if out is not None:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": out}}))
