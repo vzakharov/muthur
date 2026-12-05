@@ -218,10 +218,9 @@ def last_wake(renewals: int, park: bool) -> str:
             " commit the summary, start no session, and end the reply with the report `/relay park`"
             " gives. Do not start the watcher again."
         )
-    # `/revive` writes the summary later, in a fresh session, and only if
-    # somebody comes back, so this wake commits nothing. The wake's own reply
-    # reads the cache and so renews it: a full hour runs from that reply, the
-    # only TTL a watcher is ever started for.
+    # `/revive` writes the summary only if somebody comes back, so this wake
+    # commits nothing. Its own reply renews the cache for a full hour, the only
+    # TTL a watcher is ever started for.
     return (
         f"{MARK}, last wake ({renewals} renewals spent): this reply renews the prompt cache for one"
         " last hour on an idle session. Do not park it and do not start the watcher again. Reply in"

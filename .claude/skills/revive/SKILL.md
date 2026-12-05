@@ -34,8 +34,8 @@ is such a token too, read from the server rather than from disk (Step 1).
 
 A predecessor that parked — `/relay park`, asked for or run by the keepalive's
 last wake — already paid for the summary this skill would write. So a `/revive`
-whose first token names no transcript checks for one before looking at any:
-taking it is `/relay take` without the line to copy.
+whose first token names no transcript checks for one before reading any
+transcript: taking it is `/relay take` without the line to copy.
 
 The branch's current summary is the one `@.claude/skills/relay/SKILL.md` Step 2
 names, and it is the predecessor's park when no commit but a merge has landed on
