@@ -46,8 +46,10 @@ MERGE_GATE_DECLINED = "merge_gate_declined"
 DEFAULT_MIN_USD = 0.30
 DEFAULT_MARGIN = 0.10
 # `REVIVE` in `.claude/keepalive/hooks/keepalive.py` too, the way back both
-# offer; the keepalive's tests hold the two equal.
+# offer; the keepalive's tests hold the two equal. Offered only where the skill
+# ships, this guard being adoptable without it.
 REVIVE = "/clear, then /revive"
+REVIVE_SKILL = ROOT / ".claude" / "skills" / "revive" / "SKILL.md"
 
 # The commands a cold cache lets through: the ways on that shed context, and the
 # built-ins that make no model request over this session's context, aliases
@@ -176,8 +178,9 @@ def stop_text(offer: str, images: int) -> str:
         "🪫 PROMPT CACHE EXPIRED.",
         offer,
         f'Consider starting a new session, or send any message to continue here. A bare "{RESEND}" will do.',
-        f"Or type {REVIVE} to pick this session up in a fresh one.",
     ]
+    if REVIVE_SKILL.is_file():
+        lines.append(f"Or type {REVIVE} to pick this session up in a fresh one.")
     if images:
         lines.append(f'Its attached images ({images}) go with "{RESEND}" too.')
     return " ".join(lines)

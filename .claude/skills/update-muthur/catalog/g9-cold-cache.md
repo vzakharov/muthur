@@ -17,5 +17,6 @@ whether the price is worth a stop is the operator's call — so the entry is
   `.claude/settings.json` entries to merge and a `scripts/vet.sh` loop running
   its tests.
   - **Requires:** `python3` ≥3.9
-  - **Pulls in:** `.claude/costs/lib/` and `prices.json` (G7)
+  - **Pulls in:** `.claude/costs/lib/` and `prices.json` (G7); offers `/revive`
+    (G2) as a third way on where it ships
   - **Disposition:** adopt — **opt-in: ask**
