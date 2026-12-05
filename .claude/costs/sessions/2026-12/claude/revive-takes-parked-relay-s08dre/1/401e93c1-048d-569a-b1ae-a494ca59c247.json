@@ -1,0 +1,92 @@
+{
+  "total": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 100811,
+    "cacheReadTokens": 2454664,
+    "outputTokens": 23624,
+    "thinkingTokens": 12017,
+    "responses": 19,
+    "costUsd": 1.7700488
+  },
+  "estimate": {
+    "at": "2026-12-05T06:00:15.074Z",
+    "parts": [
+      {
+        "hours": 2.0,
+        "grade": "senior",
+        "role": "prompter",
+        "comment": "revive's pickup order and the relay/keepalive handoff wording are loop behaviour that needs judgement of how sessions chain"
+      },
+      {
+        "hours": 1.0,
+        "grade": "middle",
+        "role": "developer",
+        "comment": "a renamed env switch across two hooks and their tests is routine"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-05T06:00:13.528Z",
+    "contextTokens": 138187,
+    "spend": {
+      "inputTokens": 15,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 74760,
+      "cacheReadTokens": 687233,
+      "outputTokens": 9409,
+      "thinkingTokens": 7204,
+      "responses": 7,
+      "costUsd": 0.9237666
+    }
+  },
+  "sessionId": "401e93c1-048d-569a-b1ae-a494ca59c247",
+  "branch": "claude/revive-takes-parked-relay-s08dre",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "let's have \"/revive\" first look for a relevant parked relay, if it exists. use case: you don't have to go looking for transcripts, *and* you can still do \"/clea…",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKniWVn2YkjuJ2bbd3W",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-05T05:57:53.896Z",
+  "lastResponseAt": "2026-12-05T06:01:46.456Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 37,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 100811,
+    "cacheReadTokens": 2454664,
+    "outputTokens": 23624,
+    "thinkingTokens": 12017,
+    "responses": 19,
+    "costUsd": 1.7700488
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 37,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 100811,
+      "cacheReadTokens": 2454664,
+      "outputTokens": 23624,
+      "thinkingTokens": 12017,
+      "responses": 19,
+      "costUsd": 1.7700488
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
