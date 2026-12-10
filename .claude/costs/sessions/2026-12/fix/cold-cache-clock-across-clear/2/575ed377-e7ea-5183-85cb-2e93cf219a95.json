@@ -1,0 +1,88 @@
+{
+  "total": {
+    "inputTokens": 98,
+    "cacheWrite5mTokens": 102864,
+    "cacheWrite1hTokens": 98275,
+    "cacheReadTokens": 6563175,
+    "outputTokens": 12952,
+    "thinkingTokens": 2296,
+    "responses": 50,
+    "costUsd": 2.8725869999999993
+  },
+  "estimate": {
+    "at": "2026-12-10T17:49:23.899Z",
+    "parts": [
+      {
+        "hours": 0.5,
+        "grade": "middle",
+        "role": "qa",
+        "comment": "landing a reviewed fix needs someone to rerun the checks, merge main, and confirm the squash record matches the diff before clicking"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-10T17:57:42.737Z",
+    "contextTokens": 159513,
+    "spend": {
+      "inputTokens": 96,
+      "cacheWrite5mTokens": 102864,
+      "cacheWrite1hTokens": 97946,
+      "cacheReadTokens": 6403993,
+      "outputTokens": 12312,
+      "thinkingTokens": 2296,
+      "responses": 49,
+      "costUsd": 2.8253106000000012
+    }
+  },
+  "sessionId": "575ed377-e7ea-5183-85cb-2e93cf219a95",
+  "branch": "fix/cold-cache-clock-across-clear",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "/merge fix/cold-cache-clock-across-clear",
+  "prs": [
+    286
+  ],
+  "url": "https://claude.ai/code/session_01WLCYzwZMJDucxxdSdbTQw1",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-10T17:48:30.363Z",
+  "lastResponseAt": "2026-12-10T17:57:42.737Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 88,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 98275,
+    "cacheReadTokens": 6193925,
+    "outputTokens": 11142,
+    "thinkingTokens": 1827,
+    "responses": 45,
+    "costUsd": 2.2481769999999996
+  },
+  "subagents": {
+    "inputTokens": 10,
+    "cacheWrite5mTokens": 102864,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 369250,
+    "outputTokens": 1810,
+    "thinkingTokens": 469,
+    "responses": 5,
+    "costUsd": 0.6244100000000001
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 98,
+      "cacheWrite5mTokens": 102864,
+      "cacheWrite1hTokens": 98275,
+      "cacheReadTokens": 6563175,
+      "outputTokens": 12952,
+      "thinkingTokens": 2296,
+      "responses": 50,
+      "costUsd": 2.8725869999999993
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
