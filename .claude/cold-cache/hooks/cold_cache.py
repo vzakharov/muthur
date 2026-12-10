@@ -250,24 +250,27 @@ def on_prompt(
     transcript = Path(event.get("transcript_path") or "")
     if passes(prompt) or not transcript.is_file():
         return Verdict()
-    history = read_history(transcript)
-    if history is None:
+    clock = read_history(transcript, foreign=True)
+    if clock is None:
         return Verdict()
-    last_at = epoch(history.last.timestamp)
+    last_at = epoch(clock.last.timestamp)
     flag = read_flag(state, last_at)
-    if state.last_block().get("after") == history.last.message_id:
+    if state.last_block().get("after") == clock.last.message_id:
         state.flag.unlink(missing_ok=True)
         return Verdict()
 
     now = time.time()
     if flag is not None:
         context = flag["context_tokens"]
-    elif last_at is not None and now - last_at > history.ttl:
-        context = context_of(history.last)
+    elif last_at is not None and now - last_at > clock.ttl:
+        context = context_of(clock.last)
     else:
         return Verdict()
 
-    priced = price(transcript, history, context, project)
+    # Priced on the session's own responses, which a file holding only another
+    # session's leaves nothing to price.
+    history = read_history(transcript)
+    priced = price(transcript, history, context, project) if history else None
     claude_code_usd = flag.get("estimated_cache_write_usd") if flag else None
     cost = recache(priced) if priced else claude_code_usd
     if (cost is not None and cost < min_usd) or (priced is not None and outclassed(priced, margin)):
@@ -275,7 +278,7 @@ def on_prompt(
 
     state.dir.mkdir(parents=True, exist_ok=True)
     images = keep_images(event, state, since=last_at or 0.0)
-    state.blocked.write_text(json.dumps({"after": history.last.message_id, "prompt": prompt, "images": images}))
+    state.blocked.write_text(json.dumps({"after": clock.last.message_id, "prompt": prompt, "images": images}))
     return Verdict(block=reason(context, priced, claude_code_usd, len(images), revive))
 
 

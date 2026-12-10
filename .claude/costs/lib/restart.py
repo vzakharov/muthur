@@ -164,17 +164,18 @@ def context_of(response: Response) -> int:
     return response.tokens.context_tokens()
 
 
-def own_responses(transcript: Path) -> Iterator[Optional[Response]]:
-    """The session's own responses, each once, with None at each compaction
-    boundary: sidechains are another agent's, `<synthetic>` records no model's,
-    and `is_foreign` records another session's."""
+def main_responses(transcript: Path, foreign: bool) -> Iterator[Optional[Response]]:
+    """The main chain's responses, each once, with None at each compaction
+    boundary: sidechains are another agent's and `<synthetic>` records no
+    model's. `is_foreign` records are another session's, kept only on
+    `foreign`."""
     seen = set()
     for line in transcript.read_text(encoding="utf-8").splitlines():
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue  # the line Claude Code is still writing
-        if is_foreign(record, transcript.stem):
+        if not foreign and is_foreign(record, transcript.stem):
             continue
         if is_boundary(record):
             yield None
@@ -188,11 +189,16 @@ def own_responses(transcript: Path) -> Iterator[Optional[Response]]:
         yield response
 
 
-def read_history(transcript: Path) -> Optional[History]:
+def read_history(transcript: Path, foreign: bool = False) -> Optional[History]:
+    """The session's own history, which prices it. A clock reads it with
+    `foreign`: the cache belongs to the conversation, not the session id, and
+    after `/clear` and a resume the cleared session's file carries the next
+    session's responses, whose requests warmed the prefix this one's next
+    request reads."""
     first = last = since = None
     hour = False
     requests = 0
-    for response in own_responses(transcript):
+    for response in main_responses(transcript, foreign):
         if response is None:
             since, requests = None, 0
             continue
