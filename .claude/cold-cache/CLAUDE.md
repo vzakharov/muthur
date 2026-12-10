@@ -14,10 +14,9 @@ model.
   cache also expires while the process lives on and no `SessionStart` fires, so
   the transcript's last main-chain response time, against the TTL its cache
   writes used, is the second source rather than a fallback. That reading takes
-  every session's responses in the file: after `/clear` and a resume, the
-  cleared session's file carries the next one's under its own `sessionId`, and
-  they warmed the prefix the next request reads. Only the pricing leaves them
-  out, as the ledger does.
+  every session's responses in the file, since after `/clear` the next session's
+  land there too (`.claude/costs/CLAUDE.md` § "Reading a transcript") and warm
+  the same prefix; the pricing takes only the session's own.
 - **The expiry is partial.** The system prompt and tool prefix every session in
   the environment shares stays warm, so the first request after a gap reads it
   from cache. The transcript's first response gives its size (its cache read),

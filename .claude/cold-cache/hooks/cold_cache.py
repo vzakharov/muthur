@@ -267,8 +267,8 @@ def on_prompt(
     else:
         return Verdict()
 
-    # Priced on the session's own responses, which a file holding only another
-    # session's leaves nothing to price.
+    # Priced on the session's own responses; a file holding only another
+    # session's has none.
     history = read_history(transcript)
     priced = price(transcript, history, context, project) if history else None
     claude_code_usd = flag.get("estimated_cache_write_usd") if flag else None

@@ -190,11 +190,9 @@ def main_responses(transcript: Path, foreign: bool) -> Iterator[Optional[Respons
 
 
 def read_history(transcript: Path, foreign: bool = False) -> Optional[History]:
-    """The session's own history, which prices it. A clock reads it with
+    """The session's own history, which prices it. A cache clock passes
     `foreign`: the cache belongs to the conversation, not the session id, and
-    after `/clear` and a resume the cleared session's file carries the next
-    session's responses, whose requests warmed the prefix this one's next
-    request reads."""
+    the next session's responses after `/clear` warmed this file's prefix."""
     first = last = since = None
     hour = False
     requests = 0
