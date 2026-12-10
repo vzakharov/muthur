@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 62,
-    "cacheWrite5mTokens": 128717,
-    "cacheWrite1hTokens": 168383,
-    "cacheReadTokens": 3859725,
-    "outputTokens": 14780,
-    "thinkingTokens": 4364,
-    "responses": 30,
-    "costUsd": 3.0584419999999994
+    "inputTokens": 87,
+    "cacheWrite5mTokens": 129620,
+    "cacheWrite1hTokens": 187752,
+    "cacheReadTokens": 5728395,
+    "outputTokens": 19450,
+    "thinkingTokens": 4501,
+    "responses": 41,
+    "costUsd": 3.6851429999999987
   },
   "estimate": {
     "at": "2026-12-10T12:53:18.291Z",
@@ -41,43 +41,45 @@
   "branch": "fix/cold-cache-clock-across-clear",
   "cwd": "/home/user/muthur",
   "openingPrompt": "Fix a false \"PROMPT CACHE EXPIRED\" stop in the cold-cache guard (`.claude/cold-cache/hooks/cold_cache.py`). Route it through the task skill as a no-plan task — …",
-  "prs": [],
+  "prs": [
+    286
+  ],
   "url": "https://claude.ai/code/session_01WLCYzxW29oHNi9xxNB2pYU",
   "operator": "vzakharov",
   "firstResponseAt": "2026-12-10T12:51:34.976Z",
-  "lastResponseAt": "2026-12-10T12:56:16.099Z",
+  "lastResponseAt": "2026-12-10T12:57:07.846Z",
   "pricesAsOf": "2026-10-06",
   "claudeCodeTotalUsd": null,
   "ownTurns": {
-    "inputTokens": 45,
+    "inputTokens": 66,
     "cacheWrite5mTokens": 0,
-    "cacheWrite1hTokens": 168383,
-    "cacheReadTokens": 3101582,
-    "outputTokens": 10557,
-    "thinkingTokens": 2641,
-    "responses": 22,
-    "costUsd": 2.1787003999999994
+    "cacheWrite1hTokens": 187752,
+    "cacheReadTokens": 4712229,
+    "outputTokens": 14241,
+    "thinkingTokens": 2778,
+    "responses": 31,
+    "costUsd": 2.729545799999999
   },
   "subagents": {
-    "inputTokens": 17,
-    "cacheWrite5mTokens": 128717,
+    "inputTokens": 21,
+    "cacheWrite5mTokens": 129620,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 758143,
-    "outputTokens": 4223,
+    "cacheReadTokens": 1016166,
+    "outputTokens": 5209,
     "thinkingTokens": 1723,
-    "responses": 8,
-    "costUsd": 0.8797416
+    "responses": 10,
+    "costUsd": 0.9555972
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 62,
-      "cacheWrite5mTokens": 128717,
-      "cacheWrite1hTokens": 168383,
-      "cacheReadTokens": 3859725,
-      "outputTokens": 14780,
-      "thinkingTokens": 4364,
-      "responses": 30,
-      "costUsd": 3.0584419999999994
+      "inputTokens": 87,
+      "cacheWrite5mTokens": 129620,
+      "cacheWrite1hTokens": 187752,
+      "cacheReadTokens": 5728395,
+      "outputTokens": 19450,
+      "thinkingTokens": 4501,
+      "responses": 41,
+      "costUsd": 3.6851429999999987
     }
   },
   "warnings": [],
