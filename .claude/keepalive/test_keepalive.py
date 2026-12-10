@@ -281,6 +281,16 @@ class TheDeadline(HookCase):
         assert due is not None
         self.assertAlmostEqual(due, time.time() - 10 + 3600 - 300, delta=5)
 
+    def test_a_response_another_session_wrote_into_this_file_sets_it(self) -> None:
+        # After `/clear` and a resume, the cleared session's file carries the
+        # next session's records under its own `sessionId`.
+        self.session(ago=5 * 3600)
+        with self.transcript.open("a") as f:
+            f.write(json.dumps({**response("theirs", ago=10, read=100_000), "sessionId": "next"}) + "\n")
+        due = keepalive.deadline(self.transcript, 300)
+        assert due is not None
+        self.assertAlmostEqual(due, time.time() - 10 + 3600 - 300, delta=5)
+
     def test_a_five_minute_cache_is_left_alone(self) -> None:
         self.session(ago=1, ttl="5m")
         self.assertIsNone(keepalive.deadline(self.transcript, 300))

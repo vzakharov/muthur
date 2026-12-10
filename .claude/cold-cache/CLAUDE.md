@@ -12,8 +12,11 @@ model.
   `estimated_cache_write_usd`; the hook keeps the last two in
   `tmp/cold-cache/<session_id>.json` until a response lands after them. But the
   cache also expires while the process lives on and no `SessionStart` fires, so
-  the transcript's last main-chain response time, against the TTL the session's
-  own cache writes used, is the second source rather than a fallback.
+  the transcript's last main-chain response time, against the TTL its cache
+  writes used, is the second source rather than a fallback. That reading takes
+  every session's responses in the file, since after `/clear` the next session's
+  land there too (`.claude/costs/CLAUDE.md` § "Reading a transcript") and warm
+  the same prefix; the pricing takes only the session's own.
 - **The expiry is partial.** The system prompt and tool prefix every session in
   the environment shares stays warm, so the first request after a gap reads it
   from cache. The transcript's first response gives its size (its cache read),

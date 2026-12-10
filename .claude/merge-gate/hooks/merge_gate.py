@@ -193,7 +193,7 @@ class Note:
         if not self.path.exists():
             return None
         data = json.loads(self.path.read_text())
-        history = read_history(transcript) if transcript.is_file() else None
+        history = read_history(transcript, foreign=True) if transcript.is_file() else None
         answered = epoch(history.last.timestamp) if history else None
         if answered is not None and answered > data["written_at"]:
             self.path.unlink()
