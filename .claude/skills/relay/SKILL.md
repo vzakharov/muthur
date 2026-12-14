@@ -156,7 +156,9 @@ parks unasked for the same reason, on a branch whose PR has not landed.
 Steps 1–2 as the handoff runs them, the argument becoming the Next step the same
 way; then no Step 3. The report gives the line the operator starts a new session
 with — Step 3's line, its sentence included, in a fenced block holding only it —
-and the summary's size as Step 4 gives it.
+then says that `/clear`, then `/revive`, picks the summary up without the line
+(`@.claude/skills/revive/SKILL.md` Step 0), and ends with the summary's size as
+Step 4 gives it.
 
 A parked session keeps no keepalive: `TaskStop` a running watcher and start
 none. Its operator may come back to it rather than to a successor, and then the

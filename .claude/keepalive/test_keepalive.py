@@ -218,12 +218,12 @@ class WhenTheWatcherWakesTheSession(HookCase):
         self.assertIn("last wake (2 renewals spent)", out)
         self.assertIn("Do not start the watcher again", out)
 
-    def test_under_the_experimental_revive_the_last_wake_points_at_it_and_commits_nothing(self) -> None:
+    def test_with_parking_off_the_last_wake_points_at_revive_and_commits_nothing(self) -> None:
         self.session(ago=1)
         self.wake()
-        out, _ = self.prompt(self.notice(), {"MUTHUR_EXPERIMENTAL_REVIVE": "on"})
+        out, _ = self.prompt(self.notice(), {"MUTHUR_CACHE_KEEPALIVE_PARK": "off"})
         self.assertIn("last wake (0 renewals spent)", out)
-        self.assertIn("expires in about 5 minutes", out)
+        self.assertIn("expires in about an hour", out)
         self.assertIn("`/clear, then /revive`", out)
         self.assertIn("Do not park it and do not start the watcher again", out)
         self.assertNotIn("/relay park", out)

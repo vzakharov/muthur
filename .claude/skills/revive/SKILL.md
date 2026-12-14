@@ -17,9 +17,10 @@ So the cost lands only on a session somebody actually came back to, and the
 agent paying it is the one that needs the picture.
 
 **The cold session is the predecessor**, the session running this is the
-reviver. `MUTHUR_EXPERIMENTAL_REVIVE=on` makes the cold-cache guard
-(`.claude/cold-cache/`) and the keepalive's last wake (`.claude/keepalive/`)
-offer this way back; the skill itself runs whenever it is typed.
+reviver. The cold-cache guard (`.claude/cold-cache/`) offers this way back, and
+so does the keepalive's last wake (`.claude/keepalive/`) under
+`MUTHUR_CACHE_KEEPALIVE_PARK=off`; where the wake parks instead, Step 0 picks
+the park up.
 
 ## Argument shape
 
@@ -28,6 +29,29 @@ predecessor, a skill in it named bare. A first token naming a transcript —
 `session-qa.py --session <token>` finds it — is instead an override of Step 1's
 pick, and the follow-up is what comes after it. A web session id (`session_…`)
 is such a token too, read from the server rather than from disk (Step 1).
+
+## Step 0 — Take a parked summary
+
+A predecessor that parked — `/relay park`, asked for or run by the keepalive's
+last wake — already paid for the summary this skill would write. So a `/revive`
+whose first token names no transcript checks for one before reading any
+transcript: taking it is `/relay take` without the line to copy.
+
+The branch's current summary is the one `@.claude/skills/relay/SKILL.md` Step 2
+names, and it is the predecessor's park when no commit but a merge has landed on
+the branch since the one that last wrote it — this prints nothing:
+
+```bash
+git log --first-parent --no-merges --oneline "$(git log -1 --format=%H -- <summary>)"..HEAD
+```
+
+A commit past it is work after the park, which the summary does not hold; then,
+or with no summary on disk, go on to Step 1.
+
+Otherwise run `/relay take` on the checked-out branch from its Step 2, the
+follow-up given with `/revive`, if any, taking the summary's Next step's place:
+the operator is here saying what comes next. Steps 1–7 do not run — the park
+already split the estimate and wrote what `revive.md` would hold.
 
 ## Step 1 — Find the predecessor
 

@@ -13,15 +13,16 @@ is below the usual tenth of input (`.claude/costs/prices.json`).
 - **It runs after every turn on a live branch, because its last wake parks**:
   the summary keeps the session's last reply verbatim, which the operator
   answers more easily than they dig the same points out of files, and hands them
-  a `/relay take` line to paste. The `UserPromptSubmit` hook asks the agent to
-  start it as a turn's first action unless the operator asks to stop the
-  keepalive or to park the session: the watcher re-reads the transcript on every
-  write, so its deadline follows the turn's last response, and the reply stays
-  the turn's last text — a watcher started after the reply leaves a tool result
-  the agent answers by writing the reply again. `TaskStop` ends a task without a
-  completion notice, so stopping one wakes nothing: `/relay` and `/relay park`
-  stop it, and so does a merge, since each decides mid-turn that the session has
-  nothing left to keep warm.
+  a `/relay take` line to paste, or `/clear`, then `/revive`, which takes a
+  parked summary before any transcript. The `UserPromptSubmit` hook asks the
+  agent to start it as a turn's first action unless the operator asks to stop
+  the keepalive or to park the session: the watcher re-reads the transcript on
+  every write, so its deadline follows the turn's last response, and the reply
+  stays the turn's last text — a watcher started after the reply leaves a tool
+  result the agent answers by writing the reply again. `TaskStop` ends a task
+  without a completion notice, so stopping one wakes nothing: `/relay` and
+  `/relay park` stop it, and so does a merge, since each decides mid-turn that
+  the session has nothing left to keep warm.
 - **A branch whose PR is merged or closed is not live**, unless it carries
   commits past the PR's head: nobody needs its summary, and a commit on it is
   work on top of landed history. It gets no watcher, and a wake on it neither
@@ -50,11 +51,11 @@ is below the usual tenth of input (`.claude/costs/prices.json`).
 - **`tmp/keepalive/period`** holds a number of seconds that replaces the
   computed deadline, for a live check in minutes rather than an hour. Settings'
   `env` is read at session start, which is why this knob is a file.
-- **`MUTHUR_EXPERIMENTAL_REVIVE=on` turns the last wake into a pointer**: no
-  park and no watcher, one line saying when the cache expires and that `/clear`,
-  then `/revive`, is the way back (`@.claude/skills/revive/SKILL.md`), which
-  writes the summary only if somebody comes back. An operator's own "park" still
-  parks.
+- **`MUTHUR_CACHE_KEEPALIVE_PARK=off` turns the last wake into a pointer**: no
+  park and no watcher, one line saying the cache expires in about an hour — the
+  line's own request renews it — and that `/clear`, then `/revive`, is the way
+  back (`@.claude/skills/revive/SKILL.md`), which writes the summary only if
+  somebody comes back. An operator's own "park" still parks.
 
 `MUTHUR_CACHE_KEEPALIVE=off` in `.claude/settings.local.json`'s `env` disables
 it.
