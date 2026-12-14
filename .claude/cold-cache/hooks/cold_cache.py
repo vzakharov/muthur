@@ -277,13 +277,8 @@ def on_prompt(event: Dict[str, Any], state: State, min_usd: float, margin: float
 
     state.dir.mkdir(parents=True, exist_ok=True)
     images = keep_images(event, state, since=last_at or 0.0)
-<<<<<<< HEAD
-    state.blocked.write_text(json.dumps({"after": history.last.message_id, "prompt": prompt, "images": images}))
-    return Verdict(block=reason(context, priced, claude_code_usd, len(images)))
-=======
     state.blocked.write_text(json.dumps({"after": clock.last.message_id, "prompt": prompt, "images": images}))
-    return Verdict(block=reason(context, priced, claude_code_usd, len(images), revive))
->>>>>>> origin/main
+    return Verdict(block=reason(context, priced, claude_code_usd, len(images)))
 
 
 def main() -> None:
