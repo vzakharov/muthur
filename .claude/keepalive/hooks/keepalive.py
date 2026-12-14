@@ -147,7 +147,7 @@ def landed(state: State, project: Path) -> bool:
 def deadline(transcript: Path, lead: int) -> Optional[float]:
     """When to wake, or None when there is nothing to keep warm: no response
     yet, or a five-minute cache no sane rate can bridge."""
-    history = read_history(transcript) if transcript.is_file() else None
+    history = read_history(transcript, foreign=True) if transcript.is_file() else None
     if history is None or history.ttl != TTL_1H:
         return None
     # The TTL runs from the request's start, which the response's timestamp

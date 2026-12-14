@@ -128,6 +128,13 @@ class WhenAPromptIsStopped(HookCase):
         self.append(latest("later", ago=1.5 * HOUR))
         self.assertIsNotNone(self.prompt())
 
+    def test_a_response_another_session_wrote_into_this_file_keeps_the_cache_warm(self) -> None:
+        # After `/clear` and a resume, the cleared session's file carries the
+        # next session's records under its own `sessionId`.
+        self.session()
+        self.append({**latest("theirs", ago=1_500), "sessionId": "next"})
+        self.assertIsNone(self.prompt())
+
     def test_the_ways_on_and_the_built_ins_that_prompt_nothing_pass(self) -> None:
         self.session()
         for command in ("/compact", "  /clear", "/relay go", "/context", "/usage", "/model opus"):
