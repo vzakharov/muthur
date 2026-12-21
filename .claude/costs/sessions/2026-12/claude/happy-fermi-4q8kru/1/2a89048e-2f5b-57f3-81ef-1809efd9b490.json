@@ -1,0 +1,86 @@
+{
+  "total": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 36491,
+    "cacheReadTokens": 158783,
+    "outputTokens": 795,
+    "thinkingTokens": 270,
+    "responses": 2,
+    "costUsd": 0.33960060000000003
+  },
+  "estimate": {
+    "at": "2026-12-21T09:46:07.231Z",
+    "parts": [
+      {
+        "hours": 0.05,
+        "grade": "junior",
+        "role": "analyst",
+        "comment": "a contentless greeting needs only a one-line reply asking what the task is; no repo work follows from it"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "end_turn",
+    "endedOn": null,
+    "endedAt": "2026-12-21T09:46:11.243Z",
+    "contextTokens": 98068,
+    "spend": {
+      "inputTokens": 2,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 35633,
+      "cacheReadTokens": 61575,
+      "outputTokens": 597,
+      "thinkingTokens": 215,
+      "responses": 1,
+      "costUsd": 0.309327
+    }
+  },
+  "sessionId": "2a89048e-2f5b-57f3-81ef-1809efd9b490",
+  "branch": "claude/happy-fermi-4q8kru",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "blabla",
+  "prs": [],
+  "url": "https://claude.ai/code/session_016Z4TKnzkpC4bNGsnVswNtQ",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-21T09:46:00.670Z",
+  "lastResponseAt": "2026-12-21T09:46:11.243Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 4,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 36491,
+    "cacheReadTokens": 158783,
+    "outputTokens": 795,
+    "thinkingTokens": 270,
+    "responses": 2,
+    "costUsd": 0.33960060000000003
+  },
+  "subagents": {
+    "inputTokens": 0,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 0,
+    "outputTokens": 0,
+    "thinkingTokens": 0,
+    "responses": 0,
+    "costUsd": 0.0
+  },
+  "byRate": {
+    "claude-opus-5-5/standard": {
+      "inputTokens": 4,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 36491,
+      "cacheReadTokens": 158783,
+      "outputTokens": 795,
+      "thinkingTokens": 270,
+      "responses": 2,
+      "costUsd": 0.33960060000000003
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": null
+}
