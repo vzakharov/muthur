@@ -190,15 +190,28 @@ state of the code — the state before the branch, or a step inside it. Tells:
   the diff.
 
 The test: **would this sentence still be true and useful to someone reading the
-final code a year from now, with no memory of the edit?** If it only informs
-"what changed", it's narration.
+final code a year from now, with no memory of the edit or of the conversation
+behind it?** If it only informs "what changed", it's narration.
 
-**The special case is narration against an intermediate step inside the
+**One special case is narration against an intermediate step inside the
 branch.** In shipped prose it is the same defect as the rest of the lens. It
 earns a name because it is the half that survives in the documents Step 4
 excludes: a commit body is _meant_ to narrate the branch against the state
 before it, and still has no business reporting what a draft became on the way
 there (`@.claude/skills/squash-message/SKILL.md` owns that pass).
+
+**The other is the curse of knowledge: prose written after a long conversation
+that assumes its reader sat through it.** Tells:
+
+- A term used before it is introduced, or one coined in the chat.
+- A verdict missing its other half — "this is safer", than what, against what?
+- A premise the argument runs on and never states.
+- One word carrying two meanings, or two words carrying one.
+
+Read the whole piece for it, since a term's first use may sit in a line the diff
+never touched. Its author cannot see it from inside, so hand a piece outsiders
+will read to a subagent that gets the text and no history, and ask what it could
+not follow.
 
 ### Lens 3 — is it bloat?
 
@@ -234,49 +247,9 @@ but buried in twice the prose it needs. Tells:
 
 ### Lens 4 — is it about a thing that isn't there?
 
-When a change removes something the prose described, the reflex is to **negate
-the sentence in place** rather than delete it. The mention survives as its own
-denial, and every later reader pays for a thing that is not there. Tells:
-
-- **A subject from Step 1's removed-noun list.** The name survives only inside
-  prose; grep says the tree no longer has it.
-- **A negated predicate in clean present tense** — "X is not a Y", "nothing
-  generates X", "X is not a segment". No change verb, which is exactly why lens
-  2 waves it through. Step 3's negator sweep is its search.
-
-The test: **with the sentence gone, would its subject have crossed the reader's
-mind at all?** If the sentence is the only reason they are thinking about the
-thing, the sentence is what put the bear there — which is Dostoevsky's point in
-_Winter Notes on Summer Impressions_: set yourself the task of not thinking
-about a polar bear, and the cursed thing comes to mind every minute. Denying a
-removed thing sets the reader that task.
-
-**The discriminator — constraint or residue.** This is where the lens
-over-deletes if you run it on the tells alone, because a codebase's prose is
-properly full of negative rules. Apply the test and the two separate cleanly: a
-constraint's subject is something the reader reaches for **anyway**, so it
-crosses their mind with or without the sentence.
-
-- _"Dev artifacts go under gitignored `tmp/`, not as new `.gitignore` entries."_
-  — a **constraint**. The next editor reaches for a `.gitignore` line whether or
-  not anything was ever removed. Keep it.
-- _"Copy is not a segment — every string sits in the module that renders it."_ —
-  **residue**, if the copy catalogue was just deleted. Nobody reading the
-  current tree would propose a catalogue; the sentence exists to answer the
-  draft that had one. Cut it.
-
-Same grammar, opposite verdicts: residue guards against something a previous
-draft did, which no longer threatens anyone.
-
-**A change whose point is removing something is where bears breed, and whoever
-has the removed thing in mind — its author, or a reviewer reading the `-` lines
-— cannot tell whether a fresh reader would think of it.** On such a change,
-judge each candidate against the resulting file with the diff closed, and read
-every line touching the removed behaviour's situation, not only the negator
-hits: once a skip for branches that hold all the work is gone, "it runs after
-every turn, a branch that holds all the work included" denies the skip without a
-negator. A call still close after that goes to the operator, who reads the
-result rather than the history.
+A sentence about something the change removed, surviving as its denial. Read
+`@.claude/skills/tend-prose/negation.md` before applying this lens: its tells,
+the test that separates residue from a live constraint, its fixes and its sweep.
 
 ## Step 3: Fix
 
@@ -302,6 +275,9 @@ result rather than the history.
 - **Keep** genuine forward-references to still-pending work (e.g. "§F2 is
   deferred") and durable rationale phrased in the present ("kept in sync by hand
   because…"). These are contracts, not changelog.
+- **Supply what the reader lacks**, for the curse of knowledge: define the term
+  where it first appears, state the premise, or say what the shorthand stands
+  for.
 
 **Bloat:**
 
@@ -315,46 +291,14 @@ result rather than the history.
 - If you can't say it in ~2 lines, question whether the **code** should be
   clearer rather than the comment longer.
 
-**Negation:**
-
-- **Delete.** A sentence whose whole content is that something is absent has
-  nothing to restate positively, so this lens cuts where the others rewrite.
-- **Keep the fact, drop the denial** where the mention carries a live fact
-  alongside it. Rephrase as what _is_ there: "The mark is not generated —
-  `public/aeapp-mark.svg` is committed" → "**One committed
-  `public/aeapp-mark.svg` serves every consumer**", the page, the favicon and
-  the Open Graph card alike.
-- **Keep** a negative sentence that passes the constraint-vs-residue
-  discriminator. A rule against a temptation the reader has anyway is a
-  constraint, and cutting it is the false positive this lens must not produce.
+**Negation:** as `negation.md` § "Fixes" says.
 
 **Resolve in this order** — existence, negation, durability, tightness (1, 4, 2,
 3): the two deletion verdicts first, so no rewrite or trim is ever spent on a
 line that is about to go.
 
-**Then sweep the result for negators.** The order above runs lens 4 before the
-lens that manufactures bears: durability's own fix turns "the emoji is no longer
-parsed" into "nothing parses the emoji". So once every fix is applied, grep the
-**resulting** text of each prose line in scope — every added line, plus whatever
-lens 4 read outside the diff:
-
-```bash
-git diff -U0 <range-start> -- <files> | grep '^+' \
-  | grep -niE "\b(not|no|nothing|none|neither|nor|never|nobody|without|cannot)\b|n't\b"
-```
-
-`<range-start>` against the working tree, so the uncommitted fixes are what gets
-read. Only comments and Markdown prose count: a flag (`--no-sandbox`), a string
-literal or a code span is code, and code is never a bear.
-
-**The grep proposes; the discriminator decides.** Most negative sentences in a
-codebase are constraints, so every hit goes through the constraint-vs-residue
-test above, and only residue is fixed, by the negation fixes. A `no longer` hit
-is a durability miss: rephrase it there, then put the rephrasing through the
-same test.
-
-The sweep belongs to lens 4 and runs wherever it does. It also runs after a
-`durability` single-lens pass, over the lines that pass rewrote.
+**Then sweep the result for negators**, as `negation.md` § "The sweep" describes
+— after a `durability`-only pass too.
 
 ## Step 4: Do NOT touch
 
