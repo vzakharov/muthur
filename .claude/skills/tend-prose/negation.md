@@ -82,3 +82,6 @@ codebase are constraints, so every hit goes through the constraint-vs-residue
 test above, and only residue is fixed, by § "Fixes". A `no longer` hit is a
 durability miss: rephrase it there, then put the rephrasing through the same
 test.
+
+The sweep belongs to lens 4 and runs wherever it does. It also runs after a
+`durability` single-lens pass, over the lines that pass rewrote.
