@@ -1,0 +1,141 @@
+{
+  "total": {
+    "inputTokens": 2991,
+    "cacheWrite5mTokens": 450360,
+    "cacheWrite1hTokens": 197509,
+    "cacheReadTokens": 11325134,
+    "outputTokens": 45894,
+    "thinkingTokens": 14587,
+    "responses": 80,
+    "costUsd": 4.451434120000003
+  },
+  "estimate": {
+    "at": "2026-12-23T07:26:24.674Z",
+    "parts": [
+      {
+        "hours": 0.7,
+        "grade": "senior",
+        "role": "prompter",
+        "comment": "Porting an agent skill into a template needs judgement on wording: examples must read without the source project, and the lens split has to keep both copies the same shape"
+      },
+      {
+        "hours": 0.4,
+        "grade": "senior",
+        "role": "prompter",
+        "comment": "A second skill has to be fitted to the template's entry ladder and catalog, with its always-loaded description staged"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T07:19:42.901Z",
+    "contextTokens": 123153,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48237,
+      "cacheReadTokens": 362559,
+      "outputTokens": 1615,
+      "thinkingTokens": 330,
+      "responses": 4,
+      "costUsd": 0.24537390000000003
+    }
+  },
+  "sessionId": "2c474f7f-b277-5490-8025-abd07df0410c",
+  "branch": "claude/tend-prose-curse-of-knowledge",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "Port this branch's changes to the /tend-prose skill from vzakharov/vovazakharov.com into muthur (this repository). The operator asked for it: the changes were m…",
+  "prs": [
+    287
+  ],
+  "url": "https://claude.ai/code/session_01DaohkE3oUajDhajzJPQJ3V",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T07:19:08.525Z",
+  "lastResponseAt": "2026-12-23T07:28:49.484Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 86,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 197509,
+    "cacheReadTokens": 6949920,
+    "outputTokens": 22164,
+    "thinkingTokens": 7707,
+    "responses": 39,
+    "costUsd": 1.7068400000000001
+  },
+  "subagents": {
+    "inputTokens": 68,
+    "cacheWrite5mTokens": 450299,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 4080894,
+    "outputTokens": 21529,
+    "thinkingTokens": 6880,
+    "responses": 34,
+    "costUsd": 2.7160667
+  },
+  "byRate": {
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 653,
+      "cacheWrite5mTokens": 233677,
+      "cacheWrite1hTokens": 197509,
+      "cacheReadTokens": 8425839,
+      "outputTokens": 29789,
+      "thinkingTokens": 11873,
+      "responses": 54,
+      "costUsd": 2.516099900000001
+    },
+    "claude-opus-5-6/standard": {
+      "inputTokens": 40,
+      "cacheWrite5mTokens": 216683,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 2859563,
+      "outputTokens": 13906,
+      "thinkingTokens": 2714,
+      "responses": 20,
+      "costUsd": 1.9336075999999995
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 2298,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 39732,
+      "outputTokens": 2199,
+      "thinkingTokens": 0,
+      "responses": 6,
+      "costUsd": 0.0017266199999999999
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 80,
+    "matched": 73,
+    "matchedTableUsd": 4.422906700000001,
+    "matchedEventUsd": 4.422906700000001,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 2298,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 39732,
+        "outputTokens": 2199,
+        "thinkingTokens": 0,
+        "responses": 6,
+        "costUsd": 0.0017266199999999999
+      },
+      "prompt_suggestion": {
+        "inputTokens": 539,
+        "cacheWrite5mTokens": 61,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 254588,
+        "outputTokens": 2,
+        "thinkingTokens": 0,
+        "responses": 1,
+        "costUsd": 0.0268008
+      }
+    }
+  }
+}
