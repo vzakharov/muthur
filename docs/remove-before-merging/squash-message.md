@@ -12,6 +12,8 @@ outsiders will read.
 The skill's negation lens moves to a sibling negation.md, keeping it the
 same shape as the copy this was ported from, vovazakharov.com#317.
 
+/justasking, ported with it, marks a question as asking for no change.
+
 The cost ledger's price table also gains Opus 5.6 and Sonnet 5.6, which
 it could not price.
 
