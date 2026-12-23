@@ -1,0 +1,125 @@
+{
+  "total": {
+    "inputTokens": 1967,
+    "cacheWrite5mTokens": 262459,
+    "cacheWrite1hTokens": 153305,
+    "cacheReadTokens": 5966513,
+    "outputTokens": 30577,
+    "thinkingTokens": 9294,
+    "responses": 49,
+    "costUsd": 2.7459917799999998
+  },
+  "estimate": {
+    "at": "2026-12-23T07:19:43.467Z",
+    "parts": [
+      {
+        "hours": 0.7,
+        "grade": "senior",
+        "role": "prompter",
+        "comment": "Porting an agent skill into a template needs judgement on wording: examples must read without the source project, and the lens split has to keep both copies the same shape"
+      }
+    ],
+    "comment": null
+  },
+  "orientation": {
+    "endedBy": "oriented",
+    "endedOn": null,
+    "endedAt": "2026-12-23T07:19:42.901Z",
+    "contextTokens": 123153,
+    "spend": {
+      "inputTokens": 10,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 48237,
+      "cacheReadTokens": 362559,
+      "outputTokens": 1615,
+      "thinkingTokens": 330,
+      "responses": 4,
+      "costUsd": 0.24537390000000003
+    }
+  },
+  "sessionId": "2c474f7f-b277-5490-8025-abd07df0410c",
+  "branch": "claude/tend-prose-curse-of-knowledge",
+  "cwd": "/home/user/muthur",
+  "openingPrompt": "Port this branch's changes to the /tend-prose skill from vzakharov/vovazakharov.com into muthur (this repository). The operator asked for it: the changes were m…",
+  "prs": [
+    287
+  ],
+  "url": "https://claude.ai/code/session_01DaohkE3oUajDhajzJPQJ3V",
+  "operator": "vzakharov",
+  "firstResponseAt": "2026-12-23T07:19:08.525Z",
+  "lastResponseAt": "2026-12-23T07:26:07.536Z",
+  "pricesAsOf": "2026-10-06",
+  "claudeCodeTotalUsd": null,
+  "ownTurns": {
+    "inputTokens": 59,
+    "cacheWrite5mTokens": 0,
+    "cacheWrite1hTokens": 153305,
+    "cacheReadTokens": 4113459,
+    "outputTokens": 16027,
+    "thinkingTokens": 4743,
+    "responses": 27,
+    "costUsd": 1.1849539000000002
+  },
+  "subagents": {
+    "inputTokens": 33,
+    "cacheWrite5mTokens": 262459,
+    "cacheWrite1hTokens": 0,
+    "cacheReadTokens": 1826566,
+    "outputTokens": 12892,
+    "thinkingTokens": 4551,
+    "responses": 18,
+    "costUsd": 1.5597564999999998
+  },
+  "byRate": {
+    "claude-sonnet-5-6/standard": {
+      "inputTokens": 70,
+      "cacheWrite5mTokens": 112232,
+      "cacheWrite1hTokens": 153305,
+      "cacheReadTokens": 4597676,
+      "outputTokens": 20707,
+      "thinkingTokens": 7639,
+      "responses": 33,
+      "costUsd": 1.5607776000000002
+    },
+    "claude-opus-5-6/standard": {
+      "inputTokens": 22,
+      "cacheWrite5mTokens": 150227,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 1342349,
+      "outputTokens": 8212,
+      "thinkingTokens": 1655,
+      "responses": 12,
+      "costUsd": 1.1839327999999996
+    },
+    "claude-haiku-5-5/standard": {
+      "inputTokens": 1875,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 26488,
+      "outputTokens": 1658,
+      "thinkingTokens": 0,
+      "responses": 4,
+      "costUsd": 0.00128138
+    }
+  },
+  "warnings": [],
+  "compactions": [],
+  "telemetry": {
+    "events": 49,
+    "matched": 45,
+    "matchedTableUsd": 2.7447103999999998,
+    "matchedEventUsd": 2.7447104,
+    "unseen": {
+      "agent_classifier": {
+        "inputTokens": 1875,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 0,
+        "cacheReadTokens": 26488,
+        "outputTokens": 1658,
+        "thinkingTokens": 0,
+        "responses": 4,
+        "costUsd": 0.00128138
+      }
+    }
+  }
+}
