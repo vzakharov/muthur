@@ -38,9 +38,9 @@ model come first.
   collector — each green on its acceptance commands, its surprises reported. A
   3,000-line port of a checker suite to another toolchain, a framework's parts
   cut and its tests re-fixtured, each checker proved on planted violations. A
-  lint rule ported from another repo onto the local alias, its findings fixed as
-  the rule asks. A six-part UI plan in one session — a stored-doc migration, a
-  top-layer popover, a time-grouped scale — green and browser-checked.
+  lint rule ported from another repo onto the local alias; skill prose ported
+  likewise, a clause with no local basis left out. A six-part UI plan,
+  stored-doc migration included, browser-checked.
 - **Misses:** planning a reader for an undocumented record format, it drew the
   shapes from the one existing reader it opened and missed those other readers
   in the tree already handle; and it scoped a new gate by a state that holds for
@@ -71,10 +71,10 @@ model come first.
   back through the boundary schema. Ask it to list every reader of the format,
   and, for a gate, every commit and session that reaches the guarded command, in
   the order the skills make them; on a rewrite, to diff the plan against the
-  analysis it carries out; on dropping or renaming a part, to grep every place
-  that describes the change for it; on a refactor, to test each path it moved;
-  on a scale, to run the operator's own example through it; on a polish cut, to
-  check it against the review threads open on those lines.
+  analysis it carries out; on dropping, renaming or adding a sibling to a named
+  part, to grep every place that describes it; on a refactor, to test each path
+  it moved; on a scale, to run the operator's own example through it; on a
+  polish cut, to check it against the review threads open on those lines.
 - **Brief:** naming the style reference and the run-until-green command was
   enough; ask for "anything that surprised you" — it reports useful edges.
 - **Cost, by eye:** that suite, a few hundred lines, cost about twice as much
