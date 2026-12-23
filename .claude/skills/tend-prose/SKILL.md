@@ -298,7 +298,7 @@ the test that separates residue from a live constraint, its fixes and its sweep.
 line that is about to go.
 
 **Then sweep the result for negators**, as `negation.md` § "The sweep" describes
-— after a `durability`-only pass too.
+— after a `durability`-only pass too, over the lines it rewrote.
 
 ## Step 4: Do NOT touch
 
