@@ -222,10 +222,11 @@ padding; and the linked issue's own symptom and repro re-filed here, which
 `Closes #N` already points at.
 
 This is `@.claude/skills/tend-prose/SKILL.md`'s **existence**, **tightness** and
-**negation** lenses applied to a commit body, plus **durability**'s special
-case: narrating the branch against the state before it is this document's job,
-which is why that skill's Step 4 excludes commit messages and PR bodies from its
-own sweep. Narrating it against an earlier step _inside_ the branch is not.
+**negation** lenses applied to a commit body, plus **durability**'s
+within-the-branch special case: narrating the branch against the state before it
+is this document's job, which is why that skill's Step 4 excludes commit
+messages and PR bodies from its own sweep. Narrating it against an earlier step
+_inside_ the branch is not.
 
 **That half and negation both reach a body through the draft, not the diff.** A
 branch that tried something non-obvious and then dropped it leaves a draft
