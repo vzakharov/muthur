@@ -8,12 +8,12 @@ model come first.
 
 ## Across models
 
-- **Cache reads set the floor.** Most of a delegated run's cost is cache reads,
-  and at `.claude/costs/prices.json` rates Sonnet 5.5 reads its cache for what
-  Opus 5.5 does. The saving is in output tokens and in the delegator's context
-  staying small, so a sub-task of a few hundred lines costs more delegated than
-  done in-session. Recheck when the rates change; Haiku 5.5 reads at a twentieth
-  of Opus 5.5's rate, a quarter once its prompt passes 100k tokens.
+- **Cache reads set the floor.** Most of a delegated run's cost is cache reads.
+  At `.claude/costs/prices.json` rates Sonnet 5.6 reads at half Opus 5.6's, as
+  for every other token, and Haiku 5.5 at a twentieth, a quarter past a 100k
+  prompt. The costs under `sonnet` took its reads as equal to Opus's, so they
+  overstate a delegated run; on them, a sub-task of a few hundred lines costs
+  more delegated than in-session. Recheck when the rates change.
 
 ## sonnet
 
@@ -72,9 +72,9 @@ model come first.
   and, for a gate, every commit and session that reaches the guarded command, in
   the order the skills make them; on a rewrite, to diff the plan against the
   analysis it carries out; on dropping, renaming or adding a sibling to a named
-  part, to grep every place that describes it; on a refactor, to test each path
-  it moved; on a scale, to run the operator's own example through it; on a
-  polish cut, to check it against the review threads open on those lines.
+  part, to grep every place that lists or describes it; on a refactor, to test
+  each path it moved; on a scale, to run the operator's own example through it;
+  on a polish cut, to check it against the review threads open on those lines.
 - **Brief:** naming the style reference and the run-until-green command was
   enough; ask for "anything that surprised you" — it reports useful edges.
 - **Cost, by eye:** that suite, a few hundred lines, cost about twice as much
