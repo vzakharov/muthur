@@ -21,14 +21,12 @@ session_id="$(field session_id)"
 [ -n "$root" ] && [ -n "$session_id" ] && [ -f "$root/.claude/costs/rates.json" ] || exit 0
 
 script=".claude/costs/estimate.py"
-# The repository's own roles are on `cost-ledger`, and a fresh container has no
-# local copy of it until its first `Stop`; without one the notice would leave
-# them out, so a failed fetch is said too.
+# The repository's own roles are on `cost-ledger`, which a fresh container has no
+# local copy of; without one the notice would leave them out, so a failed fetch
+# is said too.
 unfetched=""
-if ! git -C "$root" rev-parse -q --verify refs/remotes/origin/cost-ledger >/dev/null; then
-  error="$(python3 "$root/.claude/costs/ledger.py" fetch 2>&1)" ||
-    unfetched=" The \`cost-ledger\` branch could not be fetched, so any role this repository adds of its own is missing from the list: $error"
-fi
+error="$(python3 "$root/.claude/costs/ledger.py" fetch --if-absent 2>&1)" ||
+  unfetched=" The \`cost-ledger\` branch could not be fetched, so any role this repository adds of its own is missing from the list: $error"
 # A table that does not parse — a broken `rates.repo.json`, most likely — would
 # refuse every estimate, so it is said rather than skipped.
 if ! rates="$(python3 "$root/$script" rates 2>&1)"; then

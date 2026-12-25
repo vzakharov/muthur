@@ -132,6 +132,18 @@ def write_atomic(out: Path, contents: str) -> None:
     os.replace(staged, out)
 
 
+def readable(found: Iterable[Tuple[str, str]], passed_over: Callable[[Exception], None]) -> List[SessionCost]:
+    """The rows of each `(where, text)` that parses; `passed_over` is told of
+    each that does not."""
+    rows = []
+    for where, text in found:
+        try:
+            rows.append(parse_session_cost(text, where))
+        except (ShapeError, json.JSONDecodeError) as error:
+            passed_over(error)
+    return rows
+
+
 def tree_rows(sessions: Path = SESSIONS) -> List[Path]:
     """Every row under `sessions`, at any depth: `lib/filing.py`'s layout and
     the month-only one alike."""

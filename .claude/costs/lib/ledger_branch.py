@@ -15,6 +15,7 @@ import subprocess
 from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from lib.estimate_model import REPO_RATES, SHARED_RATES, Rates, parse_rates, with_added_roles
+from lib.figures import count
 from lib.filing import PREFIX, Filing, is_row, refile, session_of
 from lib.rows import ROOT, SESSIONS, SessionCost, parse_session_cost, tree_copies, union
 from lib.shape import ShapeError
@@ -143,12 +144,13 @@ def copies(session_id: str) -> List[Tuple[str, str]]:
     return found + [(f"{BRANCH}:{path}", text) for path, text in held if text is not None]
 
 
-def versions(session_id: str) -> List[Tuple[str, str]]:
-    """`(where, text)` for every version of the session's row the local copy of
-    the ledger has held, oldest first, wherever each was filed."""
+def versions(session_id: Optional[str] = None) -> List[Tuple[str, str]]:
+    """`(where, text)` for every version of the session's row, or of every row,
+    the local copy of the ledger has held, oldest first, wherever each was
+    filed."""
     if resolve(REMOTE_REF) is None:
         return []
-    anywhere = f":(top,glob){PREFIX}/**/{session_id}.json"
+    anywhere = f":(top,glob){PREFIX}/**/{session_id or '*'}.json"
     listed, commit_id = [], ""
     for line in git(
         "log", "--reverse", "--raw", "--no-renames", "--no-abbrev", "--format=%h", REMOTE_REF, "--", anywhere
@@ -252,7 +254,7 @@ def filed(rev: Optional[str], incoming: Sequence[str] = ()) -> Filing:
 
 def _with_refiled(subject: str, filing: Filing, own: Collection[str]) -> str:
     moved = {session_of(path) for path in filing.changes if is_row(path)} - set(own)
-    return subject if not moved else f"{subject}; re-file {_count(len(moved))}"
+    return subject if not moved else f"{subject}; re-file {count(len(moved), 'session row')}"
 
 
 def append_row(text: str) -> str:
@@ -283,10 +285,6 @@ def every_ref() -> List[str]:
     git("fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*", f"+refs/pull/*/head:{PR_REFS}/*")
     listed = git("for-each-ref", "--format=%(refname)", "refs/remotes/origin", PR_REFS).split()
     return [ref for ref in listed if ref not in (REMOTE_REF, "refs/remotes/origin/HEAD")]
-
-
-def _count(n: int) -> str:
-    return f"{n} session row{'' if n == 1 else 's'}"
 
 
 def _roles(text: str) -> Optional[object]:
@@ -339,7 +337,7 @@ def backfill(refs: Sequence[str]) -> Tuple[int, Optional[str]]:
         carried = [(path, text) for path, text in winners if held.get(path) != text]
         filing = refile(list(held), held.__getitem__, [text for _, text in carried])
         changes = filing.changes
-        message = f"chore: carry {_count(len(carried))}"
+        message = f"chore: carry {count(len(carried), 'session row')}"
         rates = _rates_carry(tree_text, rates_text(tip))
         if rates is not None:
             changes[RATES_PATH] = rates

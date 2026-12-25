@@ -11,14 +11,16 @@ does, which puts this directory on `sys.path` for `lib` and `hook_clone`.
 from __future__ import annotations
 
 import json
+import subprocess
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from hook_clone import RENAMED, ROW, Clone
 from lib.billed import parse_events
+from lib.prices import PriceTable
 from lib.resumed import before_cuts, price_session
 from lib.rows import SessionCost, parse_session_cost, row_text
 from lib.transcript import TranscriptSources
@@ -43,11 +45,12 @@ def priced(
     copies: Sequence[SessionCost] = (),
     subagents: Sequence[Sequence[str]] = (),
     events: Optional[Sequence[str]] = None,
+    prices: PriceTable = PRICES,
 ) -> SessionCost:
     """The row, by way of the text it is written and read back as."""
     cost = price_session(
         TranscriptSources(main="\n".join(lines), subagents=["\n".join(s) for s in subagents], session_id="sess"),
-        PRICES,
+        prices,
         "sess",
         copies,
         events=None if events is None else parse_events("\n".join(events), "events"),
@@ -109,6 +112,13 @@ class WithAShortenedTranscript(ResumedTest):
         first = priced([*OPENING, *KEPT[:-1], *answer], subagents=SUBAGENTS)
         row = priced([answer[-1], *RESUMED], [first])
         self.assertCounts(row, priced([*OPENING, *KEPT[:-1], *answer, *RESUMED], subagents=SUBAGENTS))
+
+    def test_a_row_priced_in_parts_keeps_the_oldest_table_s_date(self) -> None:
+        newer, newest = (replace(PRICES, as_of=as_of) for as_of in ("2099-01-01", "2099-02-01"))
+        second = priced(REBUILT, [FIRST], prices=newer)
+        third = priced([RESUMED[-1], own(81, stop="end_turn")], [second], prices=newest)
+        self.assertEqual([second.prices_as_of, third.prices_as_of], [PRICES.as_of] * 2)
+        self.assertEqual(priced(UNCUT, [FIRST], SUBAGENTS, prices=newer).prices_as_of, newer.as_of)
 
     def test_what_claude_code_had_counted_stays_a_floor(self) -> None:
         first = priced([*OPENING, cost_state(40.0), *KEPT], subagents=SUBAGENTS)
@@ -249,23 +259,51 @@ class ThroughTheStopHook(unittest.TestCase):
             [f"chore: session cost +0.01 USD, total {total} USD" for total in ("0.04", "0.05")],
         )
 
-    def test_a_row_cut_on_the_ledger_is_put_back(self) -> None:
+    def replaced(self, *texts: str) -> None:
+        """The ledger's row replaced by each text in turn, filed elsewhere, as a
+        branch renamed since would have it."""
+        self.clone.git("fetch", "-q", "origin", "cost-ledger")
+        tip = self.clone.git("rev-parse", "FETCH_HEAD")
+        for text in texts:
+            tip = self.clone.ledger_commit(tip, {ROW: None, RENAMED: text}, "replaced")
+        self.clone.git("push", "-q", "origin", f"{tip}:refs/heads/cost-ledger")
+
+    def cut(self) -> str:
+        """The row an older hook writes in the session's second container."""
         self.clone.respond(at="2026-03-04T06:00:00.000Z")
         self.stop()
         self.clone.resume(keeping=1)
-        cut = self.clone.root / "tmp" / "cut.json"
-        cut.parent.mkdir()
-        self.clone.cost("--out", str(cut))
-        self.clone.git("fetch", "-q", "origin", "cost-ledger")
-        # Filed elsewhere, as a branch renamed since would have it.
-        built = self.clone.ledger_commit(
-            self.clone.git("rev-parse", "FETCH_HEAD"), {ROW: None, RENAMED: cut.read_text()}, "cut"
+        out = self.clone.root / "tmp" / "cut.json"
+        out.parent.mkdir()
+        self.clone.cost("--out", str(out))
+        return out.read_text()
+
+    def reported(self) -> Tuple[List[str], str]:
+        """The rows the report names as cut, and what it says on stderr."""
+        done = subprocess.run(
+            ["python3", str(self.clone.root / ".claude" / "costs" / "report.py")],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=self.clone.env(),
         )
-        self.clone.git("push", "-q", "origin", f"{built}:refs/heads/cost-ledger")
+        return [line for line in done.stdout.splitlines() if "its row once counted" in line], done.stderr
+
+    def test_a_row_cut_on_the_ledger_is_reported_until_it_is_put_back(self) -> None:
+        self.replaced(self.cut())
+        [line] = self.reported()[0]
+        self.assertIn("sess: priced at $0.01, without some of the $0.02 its row once counted", line)
         self.clone.respond(at="2026-03-05T06:00:00.000Z")
         self.stop()
+        self.assertEqual(self.reported(), ([], ""))
         row = json.loads(self.clone.origin_git("show", f"cost-ledger:{ROW}"))
         self.assertEqual((row["total"]["responses"], row["earlier"]["total"]["responses"]), (3, 2))
+
+    def test_an_unreadable_version_is_said_and_does_not_stop_the_report(self) -> None:
+        self.replaced("{}", self.cut())
+        cut, said = self.reported()
+        self.assertEqual(len(cut), 1)
+        self.assertIn("no row is held against that version", said)
 
 
 if __name__ == "__main__":

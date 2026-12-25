@@ -22,10 +22,8 @@ directory. Stdlib only — Python 3.9+.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
-from typing import Iterable, List, Tuple
 
 from lib.billed import events_at
 from lib.prices import parse_prices
@@ -36,29 +34,20 @@ from lib.estimate_model import latest
 from lib.ledger_branch import copies, path_for, versions
 from lib.rows import (
     ROOT,
-    SessionCost,
-    parse_session_cost,
     place_tree_copy,
     read_pending_estimate,
+    readable,
     row_text,
     telemetry_path,
     union,
 )
-from lib.shape import ShapeError
 
 COSTS = Path(__file__).resolve().parent
 
 
-def readable(found: Iterable[Tuple[str, str]]) -> List[SessionCost]:
-    """An unreadable copy is passed over rather than failing the write — the
-    rewrite is what repairs it — and says so."""
-    rows = []
-    for where, text in found:
-        try:
-            rows.append(parse_session_cost(text, where))
-        except (ShapeError, json.JSONDecodeError) as error:
-            print(f"session-cost: {error}; rewriting the row without that copy", file=sys.stderr)
-    return rows
+def without_copy(error: Exception) -> None:
+    """An unreadable copy does not fail the write, which is what repairs it."""
+    print(f"session-cost: {error}; rewriting the row without that copy", file=sys.stderr)
 
 
 def main() -> int:
@@ -74,12 +63,12 @@ def main() -> int:
     session_id: str = args.session_id or transcript.stem
     events = events_at(args.events or telemetry_path(session_id))
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
-    rows = readable(copies(session_id))
+    rows = readable(copies(session_id), without_copy)
     cost = price_session(
         sources_of(transcript, session_id),
         prices,
         session_id,
-        [*rows, *before_cuts(readable(versions(session_id)))],
+        [*rows, *before_cuts(readable(versions(session_id), without_copy))],
         at_stop=args.at_stop,
         events=events,
     )

@@ -51,8 +51,9 @@ trunk without `/finalize` is counted once.
 container may have a cut transcript, so its row's `earlier` carries what was
 counted before the cut (`lib/resumed.py`). A branch whose hook predates that
 cuts the row itself. The session's next turn on this code puts it back from the
-row's older versions on the ledger; a session that takes none has it rebuilt
-from them by hand.
+row's older versions on the ledger; until then `report.py` names the row, with
+what it once counted, and a session that takes no more turns has it rebuilt from
+those versions by hand.
 
 What each failure costs:
 
@@ -421,10 +422,11 @@ in.
 **Across repositories, the rows are read off GitHub.** `--all-my-repos` reads
 `cost-ledger` and the default branch's tree of every repository the `gh` user
 can reach, unioned per repository as above, and `--repo` just the ones named, so
-nothing needs cloning. A `report.py` older than the ledger branch reads the tree
-alone and undercounts a migrated repository. A repository counts by its ledger,
-not muthur's watermark: the ledger is opt-in, so a watermark alone has nothing
-to count. A row GitHub truncates stops the run, since a missing one understates
+nothing needs cloning. The ledgers' history is not read, so a cut row goes
+unnamed there. A `report.py` older than the ledger branch reads the tree alone
+and undercounts a migrated repository. A repository counts by its ledger, not
+muthur's watermark: the ledger is opt-in, so a watermark alone has nothing to
+count. A row GitHub truncates stops the run, since a missing one understates
 every total it belongs to, and these rows are never written back: they are
 another branch's to change. Each row is rated by this checkout's `rates.json`
 plus the `rates.repo.json` on its own repository's `cost-ledger`, since it may
@@ -437,11 +439,12 @@ name a role only that repository rates.
   arrives as a `user` record — so only the events price it. One compaction of a
   230k-token context with a warm cache measured about $0.22, most of it output.
 - **A rate that changed after a row was written.** Each row records the
-  `pricesAsOf` it was priced under and is never re-priced — its transcript is
-  usually gone by then — so a table update applies forward only, and `report.py`
-  prints the table's age and how many rows were priced under an older one. The
-  unpriced-pair error catches a **new** `(model, speed)` pair and is blind to a
-  number that changed; the `cost-state` comparison above is what covers that.
+  `pricesAsOf` it was priced under, the oldest where containers priced it in
+  parts, and is never re-priced — its transcript is usually gone by then — so a
+  table update applies forward only, and `report.py` prints the table's age and
+  how many rows were priced under an older one. The unpriced-pair error catches
+  a **new** `(model, speed)` pair and is blind to a number that changed; the
+  `cost-state` comparison above is what covers that.
 - **Repositories the token cannot reach.** `--all-my-repos` sees what the `gh`
   user sees, so an organization that enforces SAML SSO is out of reach until the
   token is authorized for it.
