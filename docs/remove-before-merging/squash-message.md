@@ -17,13 +17,17 @@ request finds its telemetry event by its token usage. The commit hook
 now fetches the ledger where the clone has none, since a fresh
 container's first commit would otherwise price the row without it.
 
-Adopters: look through `git log -p cost-ledger` for a session whose row
-came to count fewer `ownTurns` or `subagents` responses, or fewer
-`telemetry.matched`, than its version before. Rebuild that row as its
-last full version, carried in `earlier`, plus what the later one added
-past that version's `lastResponseAt`, and append it to your ledger. A
-session still running an older hook overwrites the repair at its next
-Stop, so do it once that session has ended or taken this change in.
+Every branch runs its own copy of the hook and all of them write to one
+ledger, so a branch without this change still cuts rows the old way.
+Pricing therefore also reads a row's older versions off the ledger, each
+one whose successor counts less, and the session's next turn on this
+code puts back what was cut.
+
+Adopters: a session that takes another turn on this code repairs its own
+row; one that has ended does not. Run each row's versions on your
+`cost-ledger` through `before_cuts` in `lib/resumed.py`. For each one it
+names, rebuild the row as that version carried whole in `earlier`, plus
+what the later ones added past its `lastResponseAt`, and append it.
 
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
