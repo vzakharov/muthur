@@ -64,8 +64,8 @@ class SessionCost:
 
 def parse_session_cost(text: str, where: str = "row") -> SessionCost:
     """Rows are read back in a later process, so they are parsed rather than
-    trusted. The naming, orientation, telemetry and estimate fields default when absent,
-    so a row written before they existed still parses."""
+    trusted. A field some ledger's rows predate defaults when absent, so an
+    older row still parses."""
     row = json.loads(text)
     if not isinstance(row, dict):
         raise ShapeError(f"{where}: not an object")

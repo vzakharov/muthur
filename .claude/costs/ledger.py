@@ -13,14 +13,13 @@ or holds older — by default every branch on `origin` and every PR's head — a
 prints how many sessions the ledger holds after. It pushes, and a second run
 commits nothing.
 
-The rest are the hooks'. `hooks/stage-cost-row.sh` asks `display`, which prints
-`display=yes|no` — whether the branch still gets the row's display copy, which
-it does until it is finalized — and `path-for`, which prints where the local
-copy of the ledger files the row, and so where that copy goes. Before pricing
-the row it runs `fetch --if-absent`, which fetches that local copy only where
-the clone has none. `hooks/stop-session-cost.sh` runs `append-row`, which files
-the row on the ledger, commits and pushes it, and prints the path it was filed
-at.
+The rest are the hooks'. `fetch` updates the clone's local copy of the ledger,
+with `--if-absent` only where it has none. `hooks/stage-cost-row.sh` asks
+`display`, which prints `display=yes|no` — whether the branch still gets the
+row's display copy, which it does until it is finalized — and `path-for`, which
+prints where the local copy of the ledger files the row, and so where that copy
+goes. `hooks/stop-session-cost.sh` runs `append-row`, which files the row on the
+ledger, commits and pushes it, and prints the path it was filed at.
 
 Stdlib only — Python 3.9+.
 """

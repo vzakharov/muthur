@@ -22,6 +22,8 @@ leaves none — the ledger counts it all the same. The hook stages nothing where
 the row would be wrong in the commit:
 
 - **on the trunk or a finalized branch**, which carry no copy;
+- **in a clone with no ledger, where fetching one fails**: the row would lack
+  what an earlier container of the session counted;
 - **for a commit in another work tree**, a delegate's worktree, unless the
   command names this root by path as a multi-repo session's `cd <repo> &&` does;
 - **while a merge, cherry-pick, revert or rebase is in progress**, whose
@@ -46,11 +48,11 @@ repository that has not migrated still counts, and how a copy that reached the
 trunk without `/finalize` is counted once.
 
 **A row can hold what no transcript does.** A session that moved to a new
-container may have a cut transcript, and its row's `earlier` is what was counted
-before the cut (`lib/resumed.py`), read off the row's older versions on the
-ledger where the latest was cut too. That is how a row cut by a branch's older
-hook is put back: at the session's next turn on this code. A session that takes
-no such turn has its row rebuilt by hand, from the ledger's history.
+container may have a cut transcript, so its row's `earlier` carries what was
+counted before the cut (`lib/resumed.py`). A branch whose hook predates that
+cuts the row itself. The session's next turn on this code puts it back from the
+row's older versions on the ledger; a session that takes none has it rebuilt
+from them by hand.
 
 What each failure costs:
 
@@ -70,9 +72,9 @@ What each failure costs:
 The ledger reads as what each branch cost, session by session, and only the
 ledger sees every session on a branch, so it decides the path. The display copy
 goes where the local copy of the ledger files it (`ledger.py path-for`), which
-is as fresh as the last `Stop` hook's fetch, or the clone's first commit's where
-it had none, so a commit can take an ordinal the ledger then gives another
-session; the session's next commit moves it. `lib/filing.py` holds the rules.
+is as fresh as the clone's last fetch of it, so a commit can take an ordinal the
+ledger then gives another session; the session's next commit moves it.
+`lib/filing.py` holds the rules.
 
 - **`<YYYY-MM>` is the month of the branch's first filed session**, fixed once
   the branch has a directory, so a branch never splits across months: the trunk
@@ -113,9 +115,8 @@ wrong and the totals are confidently incorrect rather than absent.
   `sessionId` is not the session's is left out (`TranscriptSources.session_id`).
 - **A web session resumed in a new container gets a rebuilt transcript.** Its
   records keep their timestamps, but it may start at the last compaction, no
-  subagent's file comes with it, and its records may name no request, so a
-  response finds its event by its usage. `lib/resumed.py` prices it past what
-  the row already counts.
+  subagent's file comes with it, and its records may name no request.
+  `lib/resumed.py` prices it past what the row already counts.
 - **One API response is written as several records** — one per content block, so
   a turn that thought and called two tools writes three — and each carries that
   response's _whole_ `usage`. Records are deduplicated by `message.id`; summing

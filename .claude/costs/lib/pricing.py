@@ -167,9 +167,8 @@ def summarise_transcript(
                 if priced is not None:
                     priced.calls = list(whole.calls)
                     priced.ended_turn = whole.stop_reason == "end_turn"
-                # `last_response_at` is the time of a response's last record, so a
-                # rebuilt transcript starting partway through one does not
-                # recount it.
+                # `last_response_at` takes a response's last record, or a rebuilt
+                # transcript starting partway through one would recount it.
                 if span.holds(whole.timestamp) and response.timestamp is not None:
                     timestamps.append(response.timestamp)
                 continue

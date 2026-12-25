@@ -128,9 +128,9 @@ run_ledger() {
   err="$root/tmp/cost-row.$$.err"
   mkdir -p -- "$root/tmp" || return 0
 
-  # The ledger's copy is fetched first, since the pricing run carries the
-  # estimate over from it. A row priced without it could drop an estimate the
-  # ledger holds, so a failed fetch writes nothing there.
+  # The ledger's copy is fetched first, since the pricing run carries over from
+  # it the estimate and what a cut transcript lost. A row priced without it could
+  # drop either, so a failed fetch writes nothing there.
   local fetched=true
   ledger fetch 2>"$err" || {
     ledger_error="$(all_lines "$err")"

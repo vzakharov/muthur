@@ -90,5 +90,5 @@ def read_tallies(obj: Mapping[str, Any], key: str, where: str) -> Dict[str, Tall
 
 
 def added(a: Mapping[str, Tally], b: Mapping[str, Tally]) -> Dict[str, Tally]:
-    """Two keyed breakdowns as one, a key both have summed."""
+    """Two keyed breakdowns as one, summing a key both have."""
     return {key: a.get(key, Tally()) + b.get(key, Tally()) for key in dict.fromkeys([*a, *b])}

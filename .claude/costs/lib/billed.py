@@ -106,9 +106,9 @@ class Telemetry:
     matched_table_usd: float
     matched_event_usd: float
     unseen: Dict[str, Tally] = field(default_factory=dict)
-    # The latest event counted. An event is stamped when its call ends, later
-    # than its response's first record, so the row's `lastResponseAt` does not
-    # say which events the row has. Null on a row written before it was kept.
+    # The latest event counted, which the row's `lastResponseAt` does not tell:
+    # an event is stamped when its call ends, after its response's first record.
+    # Null on a row written before it was kept.
     last_at: Optional[str] = None
 
     def __add__(self, other: Telemetry) -> Telemetry:

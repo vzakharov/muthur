@@ -4,13 +4,13 @@ transcript").
 
 What the session's row had counted before the cut is carried in the row's
 `earlier`, and the transcript is priced past the last response that includes, so
-the stretch both hold counts once. A session on a branch without this module
-still replaces its row with a cut one, so the row's older versions on the ledger
-are read too.
+the stretch both hold counts once. A branch without this module replaces the row
+with one priced from the cut transcript alone, so the row's older versions on
+the ledger are read too.
 
-A cut transcript is told from the same one grown longer by a recount. Priced up
-to the last response the row counted, a transcript that has only grown holds at
-least what the row does; one that comes out short of it was cut."""
+A recount tells a cut transcript from one that has only grown: priced up to the
+last response the row counted, the grown one holds at least what the row does,
+so one that comes out short was cut."""
 
 from __future__ import annotations
 
@@ -83,8 +83,8 @@ def before_cuts(versions: Sequence[SessionCost]) -> List[SessionCost]:
 def _uncut(copies: Sequence[SessionCost]) -> List[SessionCost]:
     """The copies that hold all an earlier one does, the latest first."""
     held: List[SessionCost] = []
-    # Of two that reach as far, the one that counts more is the one to hold the
-    # other against.
+    # Of two that reach as far, the one counting more comes first, for the other
+    # to be held against.
     for row in sorted(copies, key=lambda row: (row.last_response_at or "", -row.total.responses)):
         if not any(_lacks(row, before) for before in held):
             held.append(row)

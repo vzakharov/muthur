@@ -74,7 +74,6 @@ def main() -> int:
     session_id: str = args.session_id or transcript.stem
     events = events_at(args.events or telemetry_path(session_id))
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
-    # In the tree and on the ledger, since a finalized branch's tree has none.
     rows = readable(copies(session_id))
     cost = price_session(
         sources_of(transcript, session_id),
