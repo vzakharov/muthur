@@ -26,6 +26,7 @@ def event(
     model: str = "test-model",
     speed: str = "normal",
     written: int = 0,
+    read: int = 0,
 ) -> str:
     """One `api_request` as the receiver writes it."""
     return json.dumps(
@@ -37,7 +38,7 @@ def event(
             "timestamp": t(second),
             "input_tokens": 3,
             "output_tokens": 1_000_000,
-            "cache_read_tokens": 0,
+            "cache_read_tokens": read,
             "cache_creation_tokens": written,
             "cost_usd": cost,
             "duration_ms": 1000,

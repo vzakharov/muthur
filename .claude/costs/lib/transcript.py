@@ -70,6 +70,12 @@ def is_response_record(record: Any) -> bool:
     return isinstance(message, dict) and "usage" in message
 
 
+def stamp_of(record: Any) -> Optional[str]:
+    """Never an error, for a record not held to the shape."""
+    stamp = record.get("timestamp") if isinstance(record, dict) else None
+    return stamp if isinstance(stamp, str) else None
+
+
 def merged(earlier: Response, later: Response) -> Response:
     """One API response is written as one record per content block, each carrying
     the whole response's usage: the usage counts once, the calls are every
@@ -146,6 +152,20 @@ class TranscriptSources:
     main: str
     subagents: Sequence[str] = ()
     session_id: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class Span:
+    """The stretch of a session a pricing counts: past `after`, up to and with
+    `until`, either open where None. A record with no timestamp is as old as
+    any, so only an open start counts it."""
+
+    after: Optional[str] = None
+    until: Optional[str] = None
+
+    def holds(self, at: Optional[str]) -> bool:
+        stamp = at or ""
+        return (self.after is None or stamp > self.after) and (self.until is None or stamp <= self.until)
 
 
 def is_foreign(record: Any, session_id: Optional[str]) -> bool:

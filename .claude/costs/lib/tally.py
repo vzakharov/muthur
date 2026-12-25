@@ -4,7 +4,7 @@ and the orientation measure sum with, so neither has to import the other."""
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
-from typing import Any
+from typing import Any, Dict, Mapping
 
 from lib.shape import ShapeError, camel, read_count, read_number, required
 
@@ -34,6 +34,12 @@ class Tally:
     def add(self, other: Tally) -> None:
         for f in fields(self):
             setattr(self, f.name, getattr(self, f.name) + getattr(other, f.name))
+
+    def __add__(self, other: Tally) -> Tally:
+        both = Tally()
+        both.add(self)
+        both.add(other)
+        return both
 
     def context_tokens(self) -> int:
         """Everything the request sent: what the context had grown to."""
@@ -76,3 +82,12 @@ def parse_tally(obj: Any, where: str) -> Tally:
             for f in fields(Tally)
         }
     )
+
+
+def parse_tallies(obj: Mapping[str, Any], where: str) -> Dict[str, Tally]:
+    return {key: parse_tally(tally, f"{where}[{key!r}]") for key, tally in obj.items()}
+
+
+def added(a: Mapping[str, Tally], b: Mapping[str, Tally]) -> Dict[str, Tally]:
+    """Two keyed breakdowns as one, a key both have summed."""
+    return {key: a.get(key, Tally()) + b.get(key, Tally()) for key in dict.fromkeys([*a, *b])}

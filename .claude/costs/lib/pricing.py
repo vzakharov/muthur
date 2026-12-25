@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Mapping, Optional, Set
 
-from lib.billed import Event, Telemetry, compaction_costs, disagreement
+from lib.billed import Calls, Event, Telemetry, compaction_costs, disagreement
 from lib.identity import (
     cost_state_of,
     kind_of,
@@ -34,11 +34,13 @@ from lib.tally import Tally, billable_tokens, cost_of
 from lib.transcript import (
     SYNTHETIC_MODEL,
     Response,
+    Span,
     TranscriptSources,
     is_foreign,
     is_response_record,
     merged,
     parse_response,
+    stamp_of,
 )
 
 
@@ -61,6 +63,7 @@ def summarise_transcript(
     fallback_session_id: str,
     at_stop: bool = False,
     events: Optional[Mapping[str, Event]] = None,
+    span: Span = Span(),
 ) -> SessionCost:
     """Raises `UnpricedError` when a transcript names a `(model, speed)` pair the
     table cannot price, and `ShapeError` when a response record does not parse:
@@ -71,10 +74,14 @@ def summarise_transcript(
     be the `end_turn` that closed it; anything else is warned about as a tail
     the file had not yet been given.
 
-    `events` are the session's telemetry by request id. A response they cover
-    keeps its table price, the event's checking it; an event no response
+    `events` are the session's telemetry by request id. A response one of them
+    billed keeps its table price, the event's checking it; an event no response
     matches is a call the transcript never recorded, and is added to the
-    totals at the event's own price."""
+    totals at the event's own price.
+
+    `span` leaves out of every count the responses and compactions outside it, a
+    response placed by its first record; what names the session and `at_stop`
+    read the whole file. The caller cuts `events` to match."""
     warnings: List[str] = []
     last_own: Optional[Response] = None
     # Each response as merged from its records so far, by message id.
@@ -94,6 +101,9 @@ def summarise_transcript(
     trail = Trail()
     # The priced responses by id, which a later record of one adds its calls to.
     held: Dict[str, Priced] = {}
+    api_calls = Calls(events or {})
+    # The events of responses `span` leaves out, which are no unseen calls.
+    outside: Set[str] = set()
     matched: Set[str] = set()
     matched_event_usd = 0.0
     matched_table_usd = 0.0
@@ -118,7 +128,8 @@ def summarise_transcript(
                         prs.add(pr)
                     continue
                 if is_boundary(record):
-                    trail.boundaries.append(boundary_of(record, where))
+                    if span.holds(stamp_of(record)):
+                        trail.boundaries.append(boundary_of(record, where))
                     continue
                 if kind == "user":
                     note_results(record, trail.result_chars)
@@ -145,7 +156,8 @@ def summarise_transcript(
 
             if not is_response_record(record):
                 continue
-            response = parse_response(record, where, warnings)
+            noted: List[str] = []
+            response = parse_response(record, where, noted)
             if not (delegated or response.is_sidechain or response.model == SYNTHETIC_MODEL):
                 last_own = response
             earlier = seen.get(response.message_id)
@@ -155,8 +167,19 @@ def summarise_transcript(
                 if priced is not None:
                     priced.calls = list(whole.calls)
                     priced.ended_turn = whole.stop_reason == "end_turn"
+                # `last_response_at` is the time of a response's last record, so a
+                # rebuilt transcript starting partway through one does not
+                # recount it.
+                if span.holds(whole.timestamp) and response.timestamp is not None:
+                    timestamps.append(response.timestamp)
                 continue
             seen[response.message_id] = response
+            event = api_calls.of(response.request_id, response.model, response.tokens)
+            if not span.holds(response.timestamp):
+                if event is not None:
+                    outside.add(event.request_id)
+                continue
+            warnings.extend(noted)
 
             if not delegated:
                 if session_id is None:
@@ -188,7 +211,6 @@ def summarise_transcript(
                 unpriced.add(key)
                 continue
 
-            event = events.get(response.request_id or "") if events else None
             # A record with no `stop_reason` carries the usage the stream
             # started with, its output a partial count; the event has the final.
             if event is not None:
@@ -248,13 +270,15 @@ def summarise_transcript(
     telemetry: Optional[Telemetry] = None
     unseen: List[Event] = []
     if events is not None:
+        ours = {key: event for key, event in events.items() if key not in outside}
         telemetry = Telemetry(
-            events=len(events),
+            events=len(ours),
             matched=len(matched),
             matched_table_usd=matched_table_usd,
             matched_event_usd=matched_event_usd,
+            last_at=max((event.at for event in ours.values()), default=None),
         )
-        unseen = [event for key, event in events.items() if key not in matched]
+        unseen = [event for key, event in ours.items() if key not in matched]
         for event in unseen:
             total.add(event.tokens)
             by_rate.setdefault(rate_key(event.model, event.speed), Tally()).add(event.tokens)
