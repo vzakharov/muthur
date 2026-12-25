@@ -30,15 +30,17 @@ import json
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Mapping, Optional, Sequence
 
+from lib.checks import checks
 from lib.estimate_model import Rates, shadow_notes, with_added_roles
+from lib.figures import count, usd
 from lib.github import ADDED_ROLES, REPO, Client, GitHubError, remote_ledger
 from lib.hours import HoursTable
 from lib.period import FORMATS, KINDS, Period, PeriodError, month_of, period
 from lib.prices import parse_prices
-from lib.ledger_branch import BRANCH, LedgerError, fetch, ledger_rates, rows_at, shared_rates
-from lib.rows import SESSIONS, SessionCost, read_row, reshape, tree_rows, union
+from lib.ledger_branch import BRANCH, LedgerError, fetch, ledger_rates, rows_at, shared_rates, versions
+from lib.rows import SESSIONS, SessionCost, read_row, readable, reshape, tree_rows, union
 from lib.shape import ShapeError, to_json
 from lib.totals import (
     Bucket,
@@ -55,13 +57,6 @@ from lib.totals import (
 
 COSTS = Path(__file__).resolve().parent
 
-# The tolerance for what Claude Code counts and no row can — the background
-# Haiku calls and each compact's own request, neither of which reaches the
-# transcript as a response. Both ran to a fraction of a percent on every session
-# measured. Reading a subagent's file short of its spend, the failure this check
-# was added for, ran to seven.
-SHORTFALL = 0.02
-
 
 def tree_side() -> List[SessionCost]:
     rows = []
@@ -73,14 +68,6 @@ def tree_side() -> List[SessionCost]:
         if changes:
             print(f"costs: {'; '.join(changes)} in {path}", file=sys.stderr)
     return rows
-
-
-def usd(amount: float) -> str:
-    return f"${amount:.2f}"
-
-
-def count(n: int, noun: str) -> str:
-    return f"{n} {noun}{'' if n == 1 else 's'}"
 
 
 def table(title: str, buckets: Dict[str, Bucket]) -> None:
@@ -220,6 +207,16 @@ def ledger_rows(tip: Optional[str]) -> List[SessionCost]:
     return [reshape(text, f"{BRANCH}:{path}")[0] for path, text in rows_at(tip)]
 
 
+def ledger_versions(tip: Optional[str]) -> Dict[str, List[SessionCost]]:
+    """Every version of each session's row the ledger has held, by session. One
+    that does not parse is said and passed over, history being past repair."""
+    held: Dict[str, List[SessionCost]] = {}
+    if tip is not None:
+        for row in readable(versions(), lambda error: notes([f"{error}; no row is held against that version"])):
+            held.setdefault(row.session_id, []).append(row)
+    return held
+
+
 def notes(lines: List[str]) -> None:
     """Stderr, so `--json` stays parseable."""
     for line in lines:
@@ -242,7 +239,7 @@ def this_repo(span: Optional[Period], as_json: bool) -> int:
     if as_json:
         print(json.dumps(to_json(totals), indent=2, ensure_ascii=False))
         return 0
-    report(rows, totals)
+    report(rows, totals, ledger_versions(tip))
     return 0
 
 
@@ -308,11 +305,11 @@ def across_repos(only: Optional[List[str]], span: Optional[Period], as_json: boo
         print(f"costs: no rows in {count(ledger.seen, 'repo')}{'' if span is None else f' for {span.label}'}")
         return 0
     table("repo", repos)
-    report(rows, totals)
+    report(rows, totals, {})
     return 0
 
 
-def report(rows: List[SessionCost], totals: Totals) -> None:
+def report(rows: List[SessionCost], totals: Totals, versions_of: Mapping[str, Sequence[SessionCost]]) -> None:
     # Every grain prints: the month is the bill, the week the trend, the day
     # which session did it.
     for title, buckets in (
@@ -338,34 +335,13 @@ def report(rows: List[SessionCost], totals: Totals) -> None:
         hours(totals.hours)
 
     # The hand-kept rate table has no published source to check itself against,
-    # so the report states its age, and checks the arithmetic against the only
-    # second opinion there is: what Claude Code itself counted the session at.
+    # so the report states its age.
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
     age = (datetime.now(timezone.utc).date() - date.fromisoformat(prices.as_of)).days
     print(f"\nrates as of {prices.as_of} ({count(age, 'day')} ago), hand-kept in .claude/costs/prices.json")
 
-    stale = sum(1 for row in rows if row.prices_as_of != prices.as_of)
-    if stale:
-        print(
-            f"{count(stale, 'row')} priced under an older table; their transcripts are"
-            " gone, so the figures stand as billed at the time"
-        )
-
-    # One way only, and that is what makes it sound: Claude Code's figure is read
-    # out of the transcript the row was priced from, so it was written at or
-    # before the row was. Higher than the row means the row missed something;
-    # lower means only that the session kept going, as every row's last turn does.
-    for row in rows:
-        floor = row.claude_code_total_usd
-        if floor is not None and row.total.cost_usd < floor * (1 - SHORTFALL):
-            print(
-                f"{row.session_id}: priced at {usd(row.total.cost_usd)}, but Claude Code"
-                f" had already counted {usd(floor)} — the row is missing a source"
-            )
-
-    unchecked = sum(1 for row in rows if row.claude_code_total_usd is None)
-    if unchecked:
-        print(f"{count(unchecked, 'row')} with no Claude Code total to check against")
+    for line in checks(rows, prices.as_of, versions_of):
+        print(line)
 
 
 def main() -> int:

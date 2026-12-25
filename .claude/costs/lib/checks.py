@@ -1,0 +1,49 @@
+"""What the report says against its own figures."""
+
+from __future__ import annotations
+
+from typing import List, Mapping, Sequence
+
+from lib.figures import count, usd
+from lib.resumed import lost_by
+from lib.rows import SessionCost
+
+# The tolerance for what Claude Code counts and a row without events does not
+# (`.claude/costs/CLAUDE.md` § "Checking the arithmetic").
+SHORTFALL = 0.05
+
+
+def checks(rows: Sequence[SessionCost], as_of: str, versions: Mapping[str, Sequence[SessionCost]]) -> List[str]:
+    """One line per finding. `as_of` is the price table's date, and `versions`
+    what the ledger's history holds of each session's row — empty where the
+    rows come from repositories whose history is not at hand."""
+    lines = []
+    stale = sum(1 for row in rows if row.prices_as_of != as_of)
+    if stale:
+        lines.append(
+            f"{count(stale, 'row')} priced under an older table; their transcripts are"
+            " gone, so the figures stand as billed at the time"
+        )
+
+    for row in rows:
+        lost = lost_by(row, versions.get(row.session_id, ()))
+        if lost is not None:
+            lines.append(
+                f"{row.session_id}: priced at {usd(row.total.cost_usd)}, without some of the"
+                f" {usd(lost.total.cost_usd)} its row once counted — it was priced from a cut transcript"
+            )
+
+    # Under only: a row over Claude Code's figure is a session that kept going
+    # (`.claude/costs/CLAUDE.md` § "Checking the arithmetic").
+    for row in rows:
+        floor = row.claude_code_total_usd
+        if floor is not None and row.total.cost_usd < floor * (1 - SHORTFALL):
+            lines.append(
+                f"{row.session_id}: priced at {usd(row.total.cost_usd)}, but Claude Code"
+                f" had already counted {usd(floor)} — the row is missing a source"
+            )
+
+    unchecked = sum(1 for row in rows if row.claude_code_total_usd is None)
+    if unchecked:
+        lines.append(f"{count(unchecked, 'row')} with no Claude Code total to check against")
+    return lines
