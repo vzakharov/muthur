@@ -4,7 +4,9 @@ transcript").
 
 What the session's row had counted before the cut is carried in the row's
 `earlier`, and the transcript is priced past the last response that includes, so
-the stretch both hold counts once.
+the stretch both hold counts once. A session on a branch without this module
+still replaces its row with a cut one, so the row's older versions on the ledger
+are read too.
 
 A cut transcript is told from the same one grown longer by a recount. Priced up
 to the last response the row counted, a transcript that has only grown holds at
@@ -13,13 +15,13 @@ least what the row does; one that comes out short of it was cut."""
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from lib.billed import Event, Telemetry
 from lib.earlier import Earlier
 from lib.prices import PriceTable
 from lib.pricing import summarise_transcript
-from lib.rows import SessionCost, recency
+from lib.rows import SessionCost
 from lib.tally import added
 from lib.transcript import Span, TranscriptSources
 
@@ -63,6 +65,32 @@ def _counts(figures: "SessionCost | Earlier") -> Tuple[int, ...]:
     )
 
 
+def _lacks(row: SessionCost, before: SessionCost) -> bool:
+    """Whether `row` misses something that `before`, which reaches no further,
+    counted: it was priced from a cut transcript. Its start is compared too,
+    since such a row can grow past the counts it lost."""
+    started_later = before.first_response_at is not None and (row.first_response_at or "") > before.first_response_at
+    return started_later or any(n < was for n, was in zip(_counts(row), _counts(before)))
+
+
+def before_cuts(versions: Sequence[SessionCost]) -> List[SessionCost]:
+    """Of a row's versions, oldest first, each whose successor lost some of it.
+    The others say nothing their successor does not, and every copy
+    `price_session` is given can cost it another pass over the transcript."""
+    return [before for before, row in zip(versions, versions[1:]) if _lacks(row, before)]
+
+
+def _uncut(copies: Sequence[SessionCost]) -> List[SessionCost]:
+    """The copies that hold all an earlier one does, the latest first."""
+    held: List[SessionCost] = []
+    # Of two that reach as far, the one that counts more is the one to hold the
+    # other against.
+    for row in sorted(copies, key=lambda row: (row.last_response_at or "", -row.total.responses)):
+        if not any(_lacks(row, before) for before in held):
+            held.append(row)
+    return held[::-1]
+
+
 def _still_holds(priced: Priced, row: SessionCost) -> bool:
     now = _counts(priced(row.earlier, row))
     carried = _counts(row.earlier) if row.earlier is not None else (0,) * len(now)
@@ -72,10 +100,10 @@ def _still_holds(priced: Priced, row: SessionCost) -> bool:
 def _carried(copies: Sequence[SessionCost], priced: Priced) -> Optional[Tuple[Earlier, SessionCost]]:
     """What the row has to carry, and the copy it comes from: the latest-reaching
     of what each copy already carries or, where the transcript was cut since,
-    all it counted. Every copy is asked, since the latest may have been priced
-    from a cut transcript before the ledger's was fetched."""
+    all it counted. Every uncut copy is asked, since what the latest counted
+    after a cut can make up in number for what it lost."""
     found: Optional[Tuple[Earlier, SessionCost]] = None
-    for row in sorted(copies, key=recency, reverse=True):
+    for row in _uncut(copies):
         last = row.last_response_at
         if last is None or (found is not None and last <= found[0].through):
             continue
@@ -122,8 +150,8 @@ def price_session(
     events: Optional[Mapping[str, Event]] = None,
 ) -> SessionCost:
     """The session's row: its transcript priced, with what `copies` counted
-    before a cut added back. They are the row as already written, one from each
-    place that holds it."""
+    before a cut added back. They are the row as already written: one from each
+    place that holds it, and `before_cuts` of its older versions."""
 
     def priced(earlier: Optional[Earlier], until: Optional[SessionCost]) -> SessionCost:
         return summarise_transcript(

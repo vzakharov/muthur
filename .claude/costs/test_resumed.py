@@ -17,9 +17,9 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from hook_clone import ROW, Clone
+from hook_clone import RENAMED, ROW, Clone
 from lib.billed import parse_events
-from lib.resumed import price_session
+from lib.resumed import before_cuts, price_session
 from lib.rows import SessionCost, parse_session_cost, row_text
 from lib.transcript import TranscriptSources
 from test_billed import event
@@ -120,6 +120,49 @@ class WithAShortenedTranscript(ResumedTest):
             self.assertCounts(priced(grown, copies), priced([*OPENING, *grown], subagents=SUBAGENTS))
 
 
+class WithARowCutByAnOlderHook(ResumedTest):
+    """An older hook prices the rebuilt transcript alone, whatever the ledger
+    holds."""
+
+    CUT = priced([*KEPT, *RESUMED])
+    LAST = [typed(80, "once more"), own(81, stop="end_turn")]
+
+    def after(self, lines: Sequence[str], *versions: SessionCost) -> SessionCost:
+        return priced(lines, [versions[-1], *before_cuts(versions)])
+
+    def test_the_version_before_the_cut_gives_it_back(self) -> None:
+        grown = [*KEPT, *RESUMED, *self.LAST]
+        self.assertCounts(self.after(grown, FIRST, self.CUT), priced([*OPENING, *grown], subagents=SUBAGENTS))
+
+    def test_the_cut_row_does_not_hide_it_in_a_third_container(self) -> None:
+        kept = [RESUMED[-1], *self.LAST]
+        self.assertCounts(
+            self.after(kept, FIRST, self.CUT), priced([*OPENING, *KEPT, *kept], subagents=SUBAGENTS)
+        )
+
+    def test_a_row_put_back_and_cut_again_is_read_as_put_back(self) -> None:
+        put_back = priced([*KEPT, *RESUMED], [FIRST])
+        grown = [*RESUMED, *self.LAST]
+        again = priced([*KEPT, *grown])
+        self.assertEqual(before_cuts([FIRST, self.CUT, put_back, again]), [FIRST, put_back])
+        uncut = priced([*OPENING, *KEPT, *grown], subagents=SUBAGENTS)
+        for lines in ([*KEPT, *grown], self.LAST):
+            self.assertCounts(self.after(lines, FIRST, self.CUT, put_back, again), uncut)
+
+    def test_a_cut_row_counting_no_fewer_is_told_by_its_later_start(self) -> None:
+        short = [own(1, MARK), own(10)]
+        cut, kept = priced([own(10), own(20), own(30)]), [own(30), own(40)]
+        self.assertCounts(self.after(kept, priced(short), cut), priced([*short, *kept]))
+
+    def test_a_cut_row_that_outgrew_the_lost_part_does_not_hide_it(self) -> None:
+        lines, new = [*OPENING, *KEPT, *RESUMED], [[delegated(second) for second in (52, 53, 54)]]
+        cut, outgrown = priced(lines), priced(lines, subagents=new)
+        self.assertCounts(
+            priced(lines, [outgrown, *before_cuts([FIRST, cut, outgrown])], new),
+            priced(lines, subagents=[*SUBAGENTS, *new]),
+        )
+
+
 class WithOnlyTheMainTranscriptRestored(ResumedTest):
     def test_the_subagents_are_still_counted(self) -> None:
         lines = [*OPENING, *KEPT, *RESUMED]
@@ -175,6 +218,7 @@ class WithTheSameTranscriptGrown(unittest.TestCase):
         row = priced(lines, [FIRST], SUBAGENTS)
         self.assertEqual(row, priced(lines, subagents=SUBAGENTS))
         self.assertIsNone(row.earlier)
+        self.assertEqual(before_cuts([FIRST, row]), [])
 
 
 class ThroughTheStopHook(unittest.TestCase):
@@ -206,6 +250,24 @@ class ThroughTheStopHook(unittest.TestCase):
             self.subjects()[1:],
             [f"chore: session cost +0.01 USD, total {total} USD" for total in ("0.04", "0.05")],
         )
+
+    def test_a_row_cut_on_the_ledger_is_put_back(self) -> None:
+        self.clone.respond(at="2026-03-04T06:00:00.000Z")
+        self.stop()
+        self.clone.resume(keeping=1)
+        cut = self.clone.root / "tmp" / "cut.json"
+        cut.parent.mkdir()
+        self.clone.cost("--out", str(cut))
+        self.clone.git("fetch", "-q", "origin", "cost-ledger")
+        # Filed elsewhere, as a branch renamed since would have it.
+        built = self.clone.ledger_commit(
+            self.clone.git("rev-parse", "FETCH_HEAD"), {ROW: None, RENAMED: cut.read_text()}, "cut"
+        )
+        self.clone.git("push", "-q", "origin", f"{built}:refs/heads/cost-ledger")
+        self.clone.respond(at="2026-03-05T06:00:00.000Z")
+        self.stop()
+        row = json.loads(self.clone.origin_git("show", f"cost-ledger:{ROW}"))
+        self.assertEqual((row["total"]["responses"], row["earlier"]["total"]["responses"]), (3, 2))
 
 
 if __name__ == "__main__":

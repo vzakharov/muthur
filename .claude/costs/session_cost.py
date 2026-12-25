@@ -25,15 +25,15 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import List
+from typing import Iterable, List, Tuple
 
 from lib.billed import events_at
 from lib.prices import parse_prices
 from lib.pricing import is_unwritten_tail
-from lib.resumed import price_session
+from lib.resumed import before_cuts, price_session
 from lib.transcript import sources_of
 from lib.estimate_model import latest
-from lib.ledger_branch import copies, path_for
+from lib.ledger_branch import copies, path_for, versions
 from lib.rows import (
     ROOT,
     SessionCost,
@@ -49,12 +49,11 @@ from lib.shape import ShapeError
 COSTS = Path(__file__).resolve().parent
 
 
-def written(session_id: str) -> List[SessionCost]:
-    """The session's row in the tree and on the ledger, since a finalized
-    branch's tree has none. An unreadable copy is passed over rather than
-    failing the write — the rewrite is what repairs it — and says so."""
+def readable(found: Iterable[Tuple[str, str]]) -> List[SessionCost]:
+    """An unreadable copy is passed over rather than failing the write — the
+    rewrite is what repairs it — and says so."""
     rows = []
-    for where, text in copies(session_id):
+    for where, text in found:
         try:
             rows.append(parse_session_cost(text, where))
         except (ShapeError, json.JSONDecodeError) as error:
@@ -75,12 +74,13 @@ def main() -> int:
     session_id: str = args.session_id or transcript.stem
     events = events_at(args.events or telemetry_path(session_id))
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
-    rows = written(session_id)
+    # In the tree and on the ledger, since a finalized branch's tree has none.
+    rows = readable(copies(session_id))
     cost = price_session(
         sources_of(transcript, session_id),
         prices,
         session_id,
-        rows,
+        [*rows, *before_cuts(readable(versions(session_id)))],
         at_stop=args.at_stop,
         events=events,
     )

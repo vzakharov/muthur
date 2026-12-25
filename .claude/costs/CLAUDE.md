@@ -47,8 +47,10 @@ trunk without `/finalize` is counted once.
 
 **A row can hold what no transcript does.** A session that moved to a new
 container may have a cut transcript, and its row's `earlier` is what was counted
-before the cut (`lib/resumed.py`). Deleting such a row to have it priced afresh
-loses that part, and only the ledger's history gives it back.
+before the cut (`lib/resumed.py`), read off the row's older versions on the
+ledger where the latest was cut too. That is how a row cut by a branch's older
+hook is put back: at the session's next turn on this code. A session that takes
+no such turn has its row rebuilt by hand, from the ledger's history.
 
 What each failure costs:
 
