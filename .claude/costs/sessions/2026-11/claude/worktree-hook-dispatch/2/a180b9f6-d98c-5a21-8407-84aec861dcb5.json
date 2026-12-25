@@ -1,13 +1,13 @@
 {
   "total": {
-    "inputTokens": 3688,
-    "cacheWrite5mTokens": 129872,
+    "inputTokens": 3707,
+    "cacheWrite5mTokens": 240165,
     "cacheWrite1hTokens": 260457,
-    "cacheReadTokens": 20734255,
-    "outputTokens": 50144,
-    "thinkingTokens": 9984,
-    "responses": 137,
-    "costUsd": 7.899007999999999
+    "cacheReadTokens": 21482076,
+    "outputTokens": 53579,
+    "thinkingTokens": 11306,
+    "responses": 146,
+    "costUsd": 8.668813199999999
   },
   "estimate": {
     "at": "2026-11-16T05:45:13.045Z",
@@ -68,25 +68,25 @@
     "costUsd": 6.7944752
   },
   "subagents": {
-    "inputTokens": 19,
-    "cacheWrite5mTokens": 129369,
+    "inputTokens": 38,
+    "cacheWrite5mTokens": 239662,
     "cacheWrite1hTokens": 0,
-    "cacheReadTokens": 968105,
-    "outputTokens": 4316,
-    "thinkingTokens": 1941,
-    "responses": 10,
-    "costUsd": 0.9268620000000001
+    "cacheReadTokens": 1715926,
+    "outputTokens": 7751,
+    "thinkingTokens": 3263,
+    "responses": 19,
+    "costUsd": 1.6966672000000003
   },
   "byRate": {
     "claude-opus-5-5/standard": {
-      "inputTokens": 3688,
-      "cacheWrite5mTokens": 129872,
+      "inputTokens": 3707,
+      "cacheWrite5mTokens": 240165,
       "cacheWrite1hTokens": 260457,
-      "cacheReadTokens": 20734255,
-      "outputTokens": 50144,
-      "thinkingTokens": 9984,
-      "responses": 137,
-      "costUsd": 7.899007999999999
+      "cacheReadTokens": 21482076,
+      "outputTokens": 53579,
+      "thinkingTokens": 11306,
+      "responses": 146,
+      "costUsd": 8.668813199999999
     }
   },
   "warnings": [
@@ -126,10 +126,10 @@
     }
   ],
   "telemetry": {
-    "events": 70,
-    "matched": 67,
-    "matchedTableUsd": 3.8476361999999993,
-    "matchedEventUsd": 3.8476361999999993,
+    "events": 144,
+    "matched": 141,
+    "matchedTableUsd": 8.4008714,
+    "matchedEventUsd": 8.4008714,
     "unseen": {
       "compact": {
         "inputTokens": 2421,
@@ -151,6 +151,63 @@
         "responses": 2,
         "costUsd": 0.05958039999999999
       }
+    },
+    "lastAt": null
+  },
+  "earlier": {
+    "through": "2026-11-16T05:46:49.020Z",
+    "total": {
+      "inputTokens": 143,
+      "cacheWrite5mTokens": 110293,
+      "cacheWrite1hTokens": 148342,
+      "cacheReadTokens": 11517711,
+      "outputTokens": 27171,
+      "thinkingTokens": 6728,
+      "responses": 75,
+      "costUsd": 4.585735199999999
+    },
+    "ownTurns": {
+      "inputTokens": 124,
+      "cacheWrite5mTokens": 0,
+      "cacheWrite1hTokens": 148342,
+      "cacheReadTokens": 10769890,
+      "outputTokens": 23736,
+      "thinkingTokens": 5406,
+      "responses": 66,
+      "costUsd": 3.81593
+    },
+    "subagents": {
+      "inputTokens": 19,
+      "cacheWrite5mTokens": 110293,
+      "cacheWrite1hTokens": 0,
+      "cacheReadTokens": 747821,
+      "outputTokens": 3435,
+      "thinkingTokens": 1322,
+      "responses": 9,
+      "costUsd": 0.7698052000000001
+    },
+    "byRate": {
+      "claude-opus-5-5/standard": {
+        "inputTokens": 143,
+        "cacheWrite5mTokens": 110293,
+        "cacheWrite1hTokens": 148342,
+        "cacheReadTokens": 11517711,
+        "outputTokens": 27171,
+        "thinkingTokens": 6728,
+        "responses": 75,
+        "costUsd": 4.585735199999999
+      }
+    },
+    "warnings": [
+      "1 responses were written with the usage their stream started with — no `stop_reason`, as a subagent's transcript writes each one — and no event to correct it, so their output tokens are a floor"
+    ],
+    "telemetry": {
+      "events": 74,
+      "matched": 74,
+      "matchedTableUsd": 4.5532352,
+      "matchedEventUsd": 4.5532352,
+      "unseen": {},
+      "lastAt": null
     }
   }
 }
