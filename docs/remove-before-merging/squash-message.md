@@ -11,6 +11,10 @@ The report now holds each row against its own older versions on
 totals. This covers the repository it runs in; other repositories' rows
 are read off GitHub without their history.
 
+The check against Claude Code's own total now allows a 5% gap instead of
+2%: calls no transcript records average about 3% of spend, so sound rows
+were reported as missing a source.
+
 A row priced in parts by several containers now records the oldest of
 their price tables, so the report's count of rows on old prices includes
 it. The estimate notice fetches a missing local ledger through
