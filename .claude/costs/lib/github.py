@@ -22,6 +22,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, TypeVar
 
+from lib.figures import count
 from lib.filing import MONTH, is_row
 from lib.filing import PREFIX as LEDGER
 from lib.ledger_branch import BRANCH, RATES_PATH
@@ -86,10 +87,6 @@ def gh_rest(path: str) -> Any:
 
 def _quiet(_: str) -> None:
     pass
-
-
-def _count(n: int, noun: str, plural: Optional[str] = None) -> str:
-    return f"{n} {noun if n == 1 else plural or noun + 's'}"
 
 
 @dataclass
@@ -233,7 +230,7 @@ def _read_node(node: Any) -> Tuple[str, Dict[str, Side], bool, Optional[str]]:
 
 def _nodes(client: Client, only: Optional[Sequence[str]]) -> List[Any]:
     if only:
-        client.progress(f"reading {_count(len(only), 'named repository', 'named repositories')}")
+        client.progress(f"reading {count(len(only), 'named repository', 'named repositories')}")
         aliased = " ".join(f"r{i}: {repository(repo)} {{ {REPO_FIELDS} }}" for i, repo in enumerate(only))
         data = client.call(f"query {{ {aliased} }}")
         return [data.get(f"r{i}") for i in range(len(only))]
@@ -312,7 +309,7 @@ def ledger_texts(client: Client, candidates: Sequence[Candidate]) -> List[Tuple[
     texts: Dict[Tuple[str, str], str] = {}
     for start in range(0, len(blobs), BATCH):
         batch = blobs[start : start + BATCH]
-        client.progress(f"reading {_count(len(candidates), 'ledger')}: {start} of {_count(len(blobs), 'row')}")
+        client.progress(f"reading {count(len(candidates), 'ledger')}: {start} of {count(len(blobs), 'row')}")
         data = client.call(_blob_query(batch))
         for i, blob in enumerate(batch):
             where = named[blob]
@@ -347,7 +344,7 @@ def remote_ledger(client: Client, only: Optional[Sequence[str]] = None) -> Remot
     later copy winning. A session id in two repositories — a fork carries its
     source's rows — is counted in the first, by name."""
     found = discover(client, only)
-    client.progress(f"{_count(len(found.ledgers), 'ledger')} among {_count(found.seen, 'repository', 'repositories')}")
+    client.progress(f"{count(len(found.ledgers), 'ledger')} among {count(found.seen, 'repository', 'repositories')}")
     repos = {c.repo: RepoLedger(c.repo, c.months) for c in found.ledgers}
     by_repo: Dict[str, List[Tuple[SessionCost, bool]]] = {}
     for repo, where, text in ledger_texts(client, found.ledgers):
@@ -368,7 +365,7 @@ def remote_ledger(client: Client, only: Optional[Sequence[str]] = None) -> Remot
         repo_of[row.session_id] = repo
         rows.append(row)
     for repo, n in reshaped.items():
-        repos[repo].warnings.append(f"{_count(n, 'row')} in an older or newer shape than this ledger's")
+        repos[repo].warnings.append(f"{count(n, 'row')} in an older or newer shape than this ledger's")
     return RemoteLedger(
         rows=rows,
         repo_of=repo_of,
