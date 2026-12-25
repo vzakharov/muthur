@@ -274,10 +274,10 @@ means only that the session kept going, which every row's last turn does.
 
 Without events, a row misses what Claude Code counts and the transcript does not
 record as a response: prompt suggestions, which are full-context calls on the
-session's own model, and each compact's own request. They measured a few percent
-of a session's spend; reading a subagent's file short of its spend was seven,
-which is the failure this check exists to catch. A row with events has them in
-its total.
+session's own model, and each compact's own request. They measured about 3% of
+spend; reading a subagent's file short of its spend was 7%, which is the failure
+this check exists to catch, so the tolerance is the 5% between them. A row with
+events has them in its total.
 
 **The usage panel is not a third opinion, and what breaks it is compaction.**
 Against a session that has never compacted it agrees to within 1%, and each

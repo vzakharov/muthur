@@ -62,7 +62,7 @@ class ARowHeldAgainstTheTableAndClaudeCode(unittest.TestCase):
         self.assertIn("2 rows priced under an older table", line)
 
     def test_a_row_under_what_claude_code_counted_is_named_past_the_tolerance(self) -> None:
-        self.assertEqual(found(replace(counting(1, 99), claude_code_total_usd=100)), [])
+        self.assertEqual(found(replace(counting(1, 96), claude_code_total_usd=100)), [])
         [line] = found(replace(counting(1, 93), claude_code_total_usd=100))
         self.assertIn("sess: priced at $93.00, but Claude Code had already counted $100.00", line)
 

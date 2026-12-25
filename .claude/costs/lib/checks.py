@@ -10,7 +10,7 @@ from lib.rows import SessionCost
 
 # The tolerance for what Claude Code counts and a row without events does not
 # (`.claude/costs/CLAUDE.md` § "Checking the arithmetic").
-SHORTFALL = 0.02
+SHORTFALL = 0.05
 
 
 def checks(rows: Sequence[SessionCost], as_of: str, versions: Mapping[str, Sequence[SessionCost]]) -> List[str]:
