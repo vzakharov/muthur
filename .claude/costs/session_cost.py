@@ -5,7 +5,8 @@ Usage:
   python3 .claude/costs/session_cost.py --transcript <path> [--session-id <id>] [--events <path>] [--at-stop] [--out <path>]
 
 The row is rewritten from the whole file each run rather than appended to, which
-is what lets a run pick up anything the previous one was too early to see.
+is what lets a run pick up anything the previous one was too early to see. What
+the file has lost since, `lib/resumed.py` carries over from the row's own copies.
 `--at-stop` is the Stop hook's: the turn is over, so the transcript should end on
 its `end_turn`. `--out` is the hook's too: it writes the row there instead of into
 place, since filing and committing it is the hook's job. Without it, the row goes
@@ -24,14 +25,15 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Iterable, List, Tuple
 
 from lib.billed import events_at
 from lib.prices import parse_prices
-from lib.pricing import is_unwritten_tail, summarise_transcript
+from lib.pricing import is_unwritten_tail
+from lib.resumed import before_cuts, price_session
 from lib.transcript import sources_of
 from lib.estimate_model import latest
-from lib.ledger_branch import copies, path_for
+from lib.ledger_branch import copies, path_for, versions
 from lib.rows import (
     ROOT,
     SessionCost,
@@ -47,20 +49,16 @@ from lib.shape import ShapeError
 COSTS = Path(__file__).resolve().parent
 
 
-def previous(session_id: str) -> Optional[SessionCost]:
-    """An unwritten-tail warning and the estimate are what no run can recompute
-    from the transcript, so a rewrite reads them back from the last one — the
-    later of the tree's copy and the ledger's, since a finalized branch's tree
-    has none. An unreadable copy is passed over rather than failing the write
-    — the rewrite is what repairs it — and says so."""
+def readable(found: Iterable[Tuple[str, str]]) -> List[SessionCost]:
+    """An unreadable copy is passed over rather than failing the write — the
+    rewrite is what repairs it — and says so."""
     rows = []
-    for where, text in copies(session_id):
+    for where, text in found:
         try:
             rows.append(parse_session_cost(text, where))
         except (ShapeError, json.JSONDecodeError) as error:
             print(f"session-cost: {error}; rewriting the row without that copy", file=sys.stderr)
-    kept = union(rows, lambda row: row)
-    return kept[0] if kept else None
+    return rows
 
 
 def main() -> int:
@@ -76,15 +74,19 @@ def main() -> int:
     session_id: str = args.session_id or transcript.stem
     events = events_at(args.events or telemetry_path(session_id))
     prices = parse_prices((COSTS / "prices.json").read_text(encoding="utf-8"))
-    cost = summarise_transcript(
+    rows = readable(copies(session_id))
+    cost = price_session(
         sources_of(transcript, session_id),
         prices,
         session_id,
+        [*rows, *before_cuts(readable(versions(session_id)))],
         at_stop=args.at_stop,
         events=events,
     )
 
-    before = previous(cost.session_id)
+    # An unwritten-tail warning and the estimate are what no run can recompute
+    # from the transcript, so a rewrite reads them back from the later copy.
+    before = next(iter(union(rows, lambda row: row)), None)
     if before is not None:
         carried = [w for w in before.warnings if is_unwritten_tail(w) and w not in cost.warnings]
         cost.warnings = carried + cost.warnings

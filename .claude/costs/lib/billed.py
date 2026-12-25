@@ -2,8 +2,8 @@
 the calls the transcript never records included.
 
 `hooks/telemetry_receiver.py` writes them, and this reads them back for the
-pricing scan to join to its responses by request id. `.claude/costs/CLAUDE.md`
-§ "Telemetry" carries what the events add and what they cannot.
+pricing scan to join to its responses. `.claude/costs/CLAUDE.md` § "Telemetry"
+carries what the events add and what they cannot.
 """
 
 from __future__ import annotations
@@ -11,10 +11,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from lib.shape import ShapeError, json_lines, read_count, read_number, read_string, required
-from lib.tally import Tally, parse_tally
+from lib.tally import Tally, added, read_tallies
 
 # The compaction's own request, as Claude Code tags it.
 COMPACT = "compact"
@@ -76,6 +76,26 @@ def parse_events(text: str, where: str) -> Dict[str, Event]:
     return events
 
 
+def _usage(model: str, tokens: Tally) -> Tuple[object, ...]:
+    writes = tokens.cache_write_5m_tokens + tokens.cache_write_1h_tokens
+    return model, tokens.input_tokens, writes, tokens.cache_read_tokens, tokens.output_tokens
+
+
+class Calls:
+    """The events, each found by the response it billed."""
+
+    def __init__(self, events: Mapping[str, Event]) -> None:
+        self.events = events
+        self._by_usage = {_usage(event.model, event.tokens): event for event in events.values()}
+
+    def of(self, request_id: Optional[str], model: str, tokens: Tally) -> Optional[Event]:
+        """By its usage where the response names no request, as in a rebuilt
+        transcript: two calls rarely read the same number of cached tokens."""
+        if request_id is not None:
+            return self.events.get(request_id)
+        return self._by_usage.get(_usage(model, tokens))
+
+
 @dataclass
 class Telemetry:
     """What the session's events added to its row: the calls no transcript
@@ -86,23 +106,34 @@ class Telemetry:
     matched_table_usd: float
     matched_event_usd: float
     unseen: Dict[str, Tally] = field(default_factory=dict)
+    # The latest event counted, which the row's `lastResponseAt` does not tell:
+    # an event is stamped when its call ends, after its response's first record.
+    # Null on a row written before it was kept.
+    last_at: Optional[str] = None
+
+    def __add__(self, other: Telemetry) -> Telemetry:
+        return Telemetry(
+            events=self.events + other.events,
+            matched=self.matched + other.matched,
+            matched_table_usd=self.matched_table_usd + other.matched_table_usd,
+            matched_event_usd=self.matched_event_usd + other.matched_event_usd,
+            unseen=added(self.unseen, other.unseen),
+            last_at=max(self.last_at or "", other.last_at or "") or None,
+        )
 
 
-def parse_telemetry(obj: Any, where: str) -> Telemetry:
+def parse_telemetry(obj: Any, where: str) -> Optional[Telemetry]:
+    if obj is None:
+        return None
     if not isinstance(obj, dict):
         raise ShapeError(f"{where}: not an object")
-    unseen = obj.get("unseen")
-    if not isinstance(unseen, dict):
-        raise ShapeError(f"{where}: `unseen` is not an object")
     return Telemetry(
         events=required(read_count, obj, "events", where),
         matched=required(read_count, obj, "matched", where),
         matched_table_usd=required(read_number, obj, "matchedTableUsd", where),
         matched_event_usd=required(read_number, obj, "matchedEventUsd", where),
-        unseen={
-            source: parse_tally(tally, f"{where} unseen[{source!r}]")
-            for source, tally in unseen.items()
-        },
+        unseen=read_tallies(obj, "unseen", where),
+        last_at=read_string(obj, "lastAt", where),
     )
 
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import fields, is_dataclass
-from typing import Any, Callable, Dict, Iterator, Mapping, Optional, Tuple, TypeVar
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Tuple, TypeVar
 
 
 class ShapeError(ValueError):
@@ -70,6 +70,18 @@ def read_object(obj: Mapping[str, Any], key: str, where: str) -> Optional[Dict[s
     value = obj.get(key)
     if value is not None and not isinstance(value, dict):
         raise mistyped(where, key, value, "an object")
+    return value
+
+
+def read_list(obj: Mapping[str, Any], key: str, where: str, kind: type) -> List[Any]:
+    """Empty where the field is absent."""
+    value = obj.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(
+        isinstance(item, kind) and not isinstance(item, bool) for item in value
+    ):
+        raise ShapeError(f"{where}: `{key}` is not a list of {kind.__name__}")
     return value
 
 

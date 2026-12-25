@@ -164,6 +164,14 @@ class Clone:
             record = response(id=f"msg_{self.responses}", output=1_000, stop="end_turn", **fields)
             f.write(record + "\n")
 
+    def resume(self, *, keeping: int) -> None:
+        """The session taken up in a fresh container: a clone that has fetched
+        no ledger, no `tmp/`, and a transcript of the last `keeping` records."""
+        kept = self.transcript.read_text().splitlines()[-keeping:]
+        self.transcript.write_text("".join(f"{line}\n" for line in kept))
+        shutil.rmtree(self.root / "tmp", ignore_errors=True)
+        self.git("update-ref", "-d", "refs/remotes/origin/cost-ledger")
+
     def register_check(self) -> None:
         settings = {"hooks": {"Stop": [{"hooks": [{"command": "~/.claude/stop-hook-git-check.sh"}]}]}}
         (self.home / ".claude").mkdir(exist_ok=True)

@@ -121,6 +121,21 @@ class StageCostRowTest(unittest.TestCase):
         self.stage("git commit -m x")
         self.assertEqual(sorted(self.staged()), sorted([f"{SESSIONS}/2026-03/a-branch/2/{SESSION}.json", "work.txt"]))
 
+    def test_a_resumed_session_s_first_commit_carries_what_the_ledger_had_counted(self) -> None:
+        self.clone.respond(at="2026-03-04T06:00:00.000Z")
+        self.assertEqual(self.clone.stop().returncode, 0)
+        self.clone.resume(keeping=1)
+        self.clone.respond(at="2026-03-05T06:00:00.000Z")
+        self.clone.stage_work()
+        self.stage("git commit -m x")
+        self.assertEqual(json.loads(self.clone.git("show", f":{ROW}"))["total"]["responses"], 3)
+
+    def test_a_row_no_ledger_can_be_read_for_is_not_staged(self) -> None:
+        self.clone.git("remote", "set-url", "origin", str(self.base / "missing.git"))
+        self.clone.stage_work()
+        self.stage("git commit -m x")
+        self.assertEqual(self.staged(), ["work.txt"])
+
     def test_a_row_the_ledger_moves_leaves_its_old_copy_in_the_same_commit(self) -> None:
         self.clone.stage_work()
         command = "git commit -q -m x"
