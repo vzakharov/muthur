@@ -13,16 +13,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from lib.shape import (
-    ShapeError,
-    json_lines,
-    read_count,
-    read_number,
-    read_object,
-    read_string,
-    required,
-)
-from lib.tally import Tally, added, parse_tallies
+from lib.shape import ShapeError, json_lines, read_count, read_number, read_string, required
+from lib.tally import Tally, added, read_tallies
 
 # The compaction's own request, as Claude Code tags it.
 COMPACT = "compact"
@@ -140,7 +132,7 @@ def parse_telemetry(obj: Any, where: str) -> Optional[Telemetry]:
         matched=required(read_count, obj, "matched", where),
         matched_table_usd=required(read_number, obj, "matchedTableUsd", where),
         matched_event_usd=required(read_number, obj, "matchedEventUsd", where),
-        unseen=parse_tallies(required(read_object, obj, "unseen", where), f"{where} unseen"),
+        unseen=read_tallies(obj, "unseen", where),
         last_at=read_string(obj, "lastAt", where),
     )
 

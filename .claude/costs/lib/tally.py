@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 from typing import Any, Dict, Mapping
 
-from lib.shape import ShapeError, camel, read_count, read_number, required
+from lib.shape import ShapeError, camel, read_count, read_number, read_object, required
 
 
 @dataclass(frozen=True)
@@ -84,8 +84,9 @@ def parse_tally(obj: Any, where: str) -> Tally:
     )
 
 
-def parse_tallies(obj: Mapping[str, Any], where: str) -> Dict[str, Tally]:
-    return {key: parse_tally(tally, f"{where}[{key!r}]") for key, tally in obj.items()}
+def read_tallies(obj: Mapping[str, Any], key: str, where: str) -> Dict[str, Tally]:
+    held = required(read_object, obj, key, where)
+    return {name: parse_tally(tally, f"{where} {key}[{name!r}]") for name, tally in held.items()}
 
 
 def added(a: Mapping[str, Tally], b: Mapping[str, Tally]) -> Dict[str, Tally]:

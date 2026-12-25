@@ -61,6 +61,9 @@ KEPT = [boundary(30), own(31), typed(35, "and polish it"), own(40, stop="end_tur
 SUBAGENTS = [[delegated(12), delegated(13)]]
 # What the second container adds.
 RESUMED = [typed(50, "go on please"), own(51), own(60, stop="end_turn")]
+# The transcript the second container is given, and the one nothing was cut from.
+REBUILT = [*KEPT, *RESUMED]
+UNCUT = [*OPENING, *REBUILT]
 
 FIRST = priced([*OPENING, *KEPT], subagents=SUBAGENTS)
 
@@ -72,14 +75,14 @@ class ResumedTest(unittest.TestCase):
 
 class WithAShortenedTranscript(ResumedTest):
     def test_the_row_counts_both_containers_and_their_overlap_once(self) -> None:
-        row = priced([*KEPT, *RESUMED], [FIRST])
-        self.assertCounts(row, priced([*OPENING, *KEPT, *RESUMED], subagents=SUBAGENTS))
+        row = priced(REBUILT, [FIRST])
+        self.assertCounts(row, priced(UNCUT, subagents=SUBAGENTS))
         assert row.earlier is not None
         self.assertEqual(row.earlier.through, t(40))
         self.assertEqual(row.earlier.total, FIRST.total)
 
     def test_a_later_run_reprices_the_new_container_s_part_whole(self) -> None:
-        second = priced([*KEPT, *RESUMED], [FIRST])
+        second = priced(REBUILT, [FIRST])
         # The subagent's response is stamped before the last one the row
         # counted, and only written after.
         grown = [*RESUMED, own(70, stop="end_turn")]
@@ -89,17 +92,15 @@ class WithAShortenedTranscript(ResumedTest):
         self.assertEqual(row.earlier, second.earlier)
 
     def test_a_run_that_finds_nothing_new_changes_nothing(self) -> None:
-        second = priced([*KEPT, *RESUMED], [FIRST])
-        self.assertEqual(priced([*KEPT, *RESUMED], [second]), second)
+        second = priced(REBUILT, [FIRST])
+        self.assertEqual(priced(REBUILT, [second]), second)
         self.assertCounts(priced(KEPT, [FIRST]), FIRST)
 
     def test_a_third_container_carries_the_first_two(self) -> None:
-        second = priced([*KEPT, *RESUMED], [FIRST], [[delegated(52)]])
+        second = priced(REBUILT, [FIRST], [[delegated(52)]])
         last = [typed(80, "once more"), own(81, stop="end_turn")]
         row = priced([RESUMED[-1], *last], [second])
-        self.assertCounts(
-            row, priced([*OPENING, *KEPT, *RESUMED, *last], subagents=[*SUBAGENTS, [delegated(52)]])
-        )
+        self.assertCounts(row, priced([*UNCUT, *last], subagents=[*SUBAGENTS, [delegated(52)]]))
         assert row.earlier is not None
         self.assertEqual(row.earlier.through, t(60))
 
@@ -111,11 +112,11 @@ class WithAShortenedTranscript(ResumedTest):
 
     def test_what_claude_code_had_counted_stays_a_floor(self) -> None:
         first = priced([*OPENING, cost_state(40.0), *KEPT], subagents=SUBAGENTS)
-        self.assertEqual(priced([*KEPT, *RESUMED, cost_state(3.0)], [first]).claude_code_total_usd, 40.0)
+        self.assertEqual(priced([*REBUILT, cost_state(3.0)], [first]).claude_code_total_usd, 40.0)
 
     def test_a_copy_priced_without_the_ledger_s_does_not_hide_it(self) -> None:
-        alone = priced([*KEPT, *RESUMED])
-        grown = [*KEPT, *RESUMED, own(70, stop="end_turn")]
+        alone = priced(REBUILT)
+        grown = [*REBUILT, own(70, stop="end_turn")]
         for copies in ([alone, FIRST], [FIRST, alone]):
             self.assertCounts(priced(grown, copies), priced([*OPENING, *grown], subagents=SUBAGENTS))
 
@@ -124,14 +125,14 @@ class WithARowCutByAnOlderHook(ResumedTest):
     """An older hook prices the rebuilt transcript alone, whatever the ledger
     holds."""
 
-    CUT = priced([*KEPT, *RESUMED])
+    CUT = priced(REBUILT)
     LAST = [typed(80, "once more"), own(81, stop="end_turn")]
 
     def after(self, lines: Sequence[str], *versions: SessionCost) -> SessionCost:
         return priced(lines, [versions[-1], *before_cuts(versions)])
 
     def test_the_version_before_the_cut_gives_it_back(self) -> None:
-        grown = [*KEPT, *RESUMED, *self.LAST]
+        grown = [*REBUILT, *self.LAST]
         self.assertCounts(self.after(grown, FIRST, self.CUT), priced([*OPENING, *grown], subagents=SUBAGENTS))
 
     def test_the_cut_row_does_not_hide_it_in_a_third_container(self) -> None:
@@ -141,7 +142,7 @@ class WithARowCutByAnOlderHook(ResumedTest):
         )
 
     def test_a_row_put_back_and_cut_again_is_read_as_put_back(self) -> None:
-        put_back = priced([*KEPT, *RESUMED], [FIRST])
+        put_back = priced(REBUILT, [FIRST])
         grown = [*RESUMED, *self.LAST]
         again = priced([*KEPT, *grown])
         self.assertEqual(before_cuts([FIRST, self.CUT, put_back, again]), [FIRST, put_back])
@@ -155,23 +156,21 @@ class WithARowCutByAnOlderHook(ResumedTest):
         self.assertCounts(self.after(kept, priced(short), cut), priced([*short, *kept]))
 
     def test_a_cut_row_that_outgrew_the_lost_part_does_not_hide_it(self) -> None:
-        lines, new = [*OPENING, *KEPT, *RESUMED], [[delegated(second) for second in (52, 53, 54)]]
-        cut, outgrown = priced(lines), priced(lines, subagents=new)
+        new = [[delegated(second) for second in (52, 53, 54)]]
+        cut, outgrown = priced(UNCUT), priced(UNCUT, subagents=new)
         self.assertCounts(
-            priced(lines, [outgrown, *before_cuts([FIRST, cut, outgrown])], new),
-            priced(lines, subagents=[*SUBAGENTS, *new]),
+            priced(UNCUT, [outgrown, *before_cuts([FIRST, cut, outgrown])], new),
+            priced(UNCUT, subagents=[*SUBAGENTS, *new]),
         )
 
 
 class WithOnlyTheMainTranscriptRestored(ResumedTest):
     def test_the_subagents_are_still_counted(self) -> None:
-        lines = [*OPENING, *KEPT, *RESUMED]
-        self.assertCounts(priced(lines, [FIRST]), priced(lines, subagents=SUBAGENTS))
+        self.assertCounts(priced(UNCUT, [FIRST]), priced(UNCUT, subagents=SUBAGENTS))
 
     def test_a_new_subagent_does_not_stand_in_for_the_lost_ones(self) -> None:
-        lines = [*OPENING, *KEPT, *RESUMED]
         new = [[delegated(second) for second in (52, 53, 54)]]
-        self.assertCounts(priced(lines, [FIRST], new), priced(lines, subagents=[*SUBAGENTS, *new]))
+        self.assertCounts(priced(UNCUT, [FIRST], new), priced(UNCUT, subagents=[*SUBAGENTS, *new]))
 
 
 class WithEvents(ResumedTest):
@@ -214,9 +213,8 @@ class WithEvents(ResumedTest):
 
 class WithTheSameTranscriptGrown(unittest.TestCase):
     def test_the_row_carries_nothing(self) -> None:
-        lines = [*OPENING, *KEPT, *RESUMED]
-        row = priced(lines, [FIRST], SUBAGENTS)
-        self.assertEqual(row, priced(lines, subagents=SUBAGENTS))
+        row = priced(UNCUT, [FIRST], SUBAGENTS)
+        self.assertEqual(row, priced(UNCUT, subagents=SUBAGENTS))
         self.assertIsNone(row.earlier)
         self.assertEqual(before_cuts([FIRST, row]), [])
 

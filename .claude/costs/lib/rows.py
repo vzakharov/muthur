@@ -13,8 +13,8 @@ from lib.billed import Telemetry, parse_telemetry
 from lib.earlier import Earlier, parse_earlier
 from lib.estimate_model import Estimate, parse_estimate, split_comment
 from lib.orientation import Compaction, Phase, parse_compaction, parse_phase
-from lib.shape import ShapeError, read_list, read_number, read_object, read_string, required, to_json
-from lib.tally import Tally, parse_tallies, parse_tally
+from lib.shape import ShapeError, read_list, read_number, read_string, required, to_json
+from lib.tally import Tally, parse_tally, read_tallies
 
 ROOT = Path(__file__).resolve().parents[3]
 SESSIONS = ROOT / ".claude" / "costs" / "sessions"
@@ -84,7 +84,7 @@ def parse_session_cost(text: str, where: str = "row") -> SessionCost:
         total=parse_tally(row.get("total"), f"{where} total"),
         own_turns=parse_tally(row.get("ownTurns"), f"{where} ownTurns"),
         subagents=parse_tally(row.get("subagents"), f"{where} subagents"),
-        by_rate=parse_tallies(required(read_object, row, "byRate", where), f"{where} byRate"),
+        by_rate=read_tallies(row, "byRate", where),
         warnings=read_list(row, "warnings", where, str),
         orientation=(
             None

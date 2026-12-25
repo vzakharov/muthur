@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from lib.billed import Telemetry, parse_telemetry
-from lib.shape import ShapeError, read_list, read_object, read_string, required
-from lib.tally import Tally, parse_tallies, parse_tally
+from lib.shape import ShapeError, read_list, read_string, required
+from lib.tally import Tally, parse_tally, read_tallies
 
 
 @dataclass
@@ -36,7 +36,7 @@ def parse_earlier(obj: Any, where: str) -> Optional[Earlier]:
         total=parse_tally(obj.get("total"), f"{where} total"),
         own_turns=parse_tally(obj.get("ownTurns"), f"{where} ownTurns"),
         subagents=parse_tally(obj.get("subagents"), f"{where} subagents"),
-        by_rate=parse_tallies(required(read_object, obj, "byRate", where), f"{where} byRate"),
+        by_rate=read_tallies(obj, "byRate", where),
         warnings=read_list(obj, "warnings", where, str),
         telemetry=parse_telemetry(obj.get("telemetry"), f"{where} telemetry"),
     )
