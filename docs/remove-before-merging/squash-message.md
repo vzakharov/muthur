@@ -21,6 +21,9 @@ or plain comment older than that read as answered and could be merged
 over, by the bare-`/merge` hook too. The loop's own sticky comments no
 longer count as answers.
 
+The cost ledger gains rates for Claude Opus 5.6 and Sonnet 5.6; a
+session on either could not be priced.
+
 Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
