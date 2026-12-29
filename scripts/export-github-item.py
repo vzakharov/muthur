@@ -108,9 +108,9 @@ def export(
     followed_by: dict[str, Any] | None = None,
 ) -> list[Exported]:
     """Write the item's export, and that of every PR it follows up; its own
-    comes first. `followed_by` is the PR the walk started from, on whose branch
-    every export is committed; an issue named that way is not
-    exported."""
+    comes first. For an item another PR's body names, `followed_by` is the PR the
+    walk started from, on whose branch every export is committed; such an item is
+    left out when it is an issue."""
     base = f"repos/{repo}/issues/{number}"
 
     pr: dict[str, Any] | None = None

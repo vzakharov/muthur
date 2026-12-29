@@ -78,8 +78,8 @@ like any other change you authored.
   writes, the sweep having run). That heading is
   `@.claude/skills/handle/SKILL.md` Step 2's test already run, over the PR and
   any merged one it follows up, and it is what keeps a merge from burying an
-  open thread. Under `then handle` § "Under `then handle`" below takes this
-  entry's place, whatever the count.
+  open thread. For a run carrying `then handle`, § "Under `then handle`" below
+  replaces this entry, whatever the count.
 - **Anywhere** — the two-shot rule engaged, or you reached a point where you
   would otherwise have asked the operator something.
 - **Under `no vet`** — the mode is the operator's call and does not stand the
@@ -102,9 +102,9 @@ trying the deliverable does not show that. So open every post the count lists
 before merging, and stand down on one that:
 
 - **asks for the merge to wait**, in any words. Another reviewer's
-  `CHANGES_REQUESTED` asks it with none, so it counts even where the count does
-  not list it: the export's timeline shows it, and it stands until that reviewer
-  approves or it is dismissed;
+  `CHANGES_REQUESTED` asks for it too, until that reviewer approves or it is
+  dismissed. The count leaves out one with no body or already answered, so read
+  it off the export's timeline;
 - **names harm a follow-up would arrive too late for** — data lost or exposed, a
   migration or a release step that cannot be taken back, a base that stops
   building for everyone else — unless the diff shows the post is wrong. When you
