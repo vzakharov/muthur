@@ -12,10 +12,10 @@ request, so landing a finalized PR costs no model turn and re-caches nothing.
   hold. A change there is a change here. `test_merge_gate.py` holds the
   attestation values equal to `attest.md`'s template both ways; nothing checks
   the squash read-back against `merge.md`.
-- **Unanswered feedback declines, a followed PR's included**: a body saying
-  `Follows up #<k>` brings that merged PR's posts into the count, as the
-  exporter brings them into `/merge`'s. `/merge then handle` is not bare, so it
-  always reaches the agent, which reads those posts instead.
+- **The walk over followed-up PRs has a twin**: `unanswered` counts the posts of
+  every merged PR a body `Follows up`, and `scripts/export-github-item.py` does
+  the same for the count `/merge` reads. A change to one is a change to the
+  other.
 - **Every fact comes from GitHub, never the checkout**: a container that woke
   for this prompt may hold a stale tree.
 - **A decline prints nothing**, whether a check failed or the gate raised, so

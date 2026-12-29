@@ -2,9 +2,9 @@
 
 A review left on a PR that has merged is worked on a branch of its own
 (`.claude/skills/handle/after-merge.md`), and the replies go where the comments
-are, on the merged PR. A reviewer who disagrees answers there too, so whatever
-asks what still awaits an answer on the follow-up asks it of the PR it follows
-up as well. The follow-up's body names that PR, on a line of its own that
+are, on the merged PR. A reviewer who disagrees answers there too, so what
+awaits an answer on the follow-up includes what awaits one on the merged PR.
+The follow-up's body names that PR on a line of its own, which
 `.claude/skills/pr/SKILL.md` Step 4 writes.
 """
 

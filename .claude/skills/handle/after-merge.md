@@ -4,9 +4,9 @@ Loaded by `@.claude/skills/handle/SKILL.md` Step 1 when its target is a merged
 PR, and by `@.claude/skills/merge/SKILL.md` § "Then handle" right after a merge.
 
 A commit pushed to a landed branch reaches nobody, so the review is worked on a
-branch of its own, the **follow-up**, and lands as a PR of its own. The PR's
-commits, title and body stay as they landed; its threads are where the reviewers
-are answered.
+branch of its own, the **follow-up**, and lands as a PR of its own. The merged
+PR's commits, title and body stay as they landed; its threads are where the
+reviewers are answered.
 
 1. **Export the merged PR** with `python3 scripts/export-github-item.py <n>`,
    fresh even when the merge gate just took one. With `none` awaiting and no
@@ -47,4 +47,4 @@ step 4.
 
 **A relay due by now runs from the follow-up**, after step 3's push, as
 `/relay handle` — in place of the bare `/relay` a `fixed-relay` verdict asks
-for, too. A summary committed to the landed branch would reach nobody.
+for, too.
