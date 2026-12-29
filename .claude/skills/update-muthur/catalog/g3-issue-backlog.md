@@ -51,7 +51,8 @@ the project's first issue on the way through.
   timeline, attachments — into `docs/issue/<n>/`, or a PR (plus review threads,
   each one's resolved/unresolved state, and the lines its comment hangs off)
   into `docs/pr/<n>/`. Threads and comments are always indexed above their
-  bodies. Stdlib-only.
+  bodies. A PR whose body says `Follows up #<k>` exports that merged PR beside
+  it and counts its unanswered posts as its own. Stdlib-only.
   - **Requires:** `python3` ≥3.9, `$GH_TOKEN` or `gh auth token`,
     `scripts/lib/github.py` (G2), `scripts/gh_export/`
   - **Disposition:** adopt

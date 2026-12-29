@@ -369,5 +369,6 @@ A `/from-branch` or `/handle` launch counts as continued work, not a new
 session: both attach to an existing branch or PR to resume work started
 elsewhere, so **do not open a plan cycle for them** — even though it's the first
 message of the session. Follow the embedded follow-up (or wait for the
-operator's) directly. The only exception is if that follow-up explicitly asks
-you to plan a fresh, separable piece of work.
+operator's) directly. The exceptions are a follow-up that explicitly asks you to
+plan a fresh, separable piece of work, and the review of a PR that has merged,
+which `@.claude/skills/handle/after-merge.md` hands to `/task`.

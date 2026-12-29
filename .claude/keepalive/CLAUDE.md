@@ -20,8 +20,8 @@ is below the usual tenth of input (`.claude/costs/prices.json`).
   the turn's last text — a watcher started after the reply leaves a tool result
   the agent answers by writing the reply again. `TaskStop` ends a task without a
   completion notice, so stopping one wakes nothing: `/relay` and `/relay park`
-  stop it, and so does a merge, since each decides mid-turn that the session has
-  nothing left to keep warm.
+  stop it, and so does a merge that ends its turn, since each decides mid-turn
+  that the session has nothing left to keep warm.
 - **A branch whose PR is merged or closed is not live**, unless it carries
   commits past the PR's head: nobody needs its summary, and a commit on it is
   work on top of landed history. It gets no watcher, and a wake on it neither

@@ -105,8 +105,11 @@
 - `/merge` — The one entry for an ask to merge: a branch not yet finalized goes
   to `/finalize and merge`; a finalized one gets `/check-merge` and the same
   gate, merging when it passes, syncing and standing down when the base moved.
+  `then handle` lands a PR its operator has already tried ahead of its review,
+  then works the review through `/handle`.
   - **Requires:** `gh`
-  - **Pulls in:** `/check-merge`, `/finalize`, `/from-branch`, `/sync-branch`
+  - **Pulls in:** `/check-merge`, `/finalize`, `/from-branch`, `/handle`,
+    `/sync-branch`
   - **Disposition:** adopt
 - `/from-branch` — Attach the session to an existing branch or PR, abandoning
   the auto-created session branch.
@@ -139,10 +142,12 @@
 - `/handle` — Pick up a branch and do what it needs: attach, read off whether it
   carries an approved plan, a plan still under review, or feedback on shipped
   code, run that lane, land-prep only if asked. The target defaults to the
-  branch you are on.
+  branch you are on. Carries `after-merge.md`, which works the review of a
+  merged PR as a new `/task` on a branch off its base, and `large-review.md`,
+  which works a large one through subagents.
   - **Requires:** `gh`; `scripts/export-github-item.py` (G3) for the review
     lane's thread export
-  - **Pulls in:** `/from-branch`, `/go`, `/plan`, `/finalize`, `/merge`
+  - **Pulls in:** `/from-branch`, `/go`, `/plan`, `/task`, `/finalize`, `/merge`
   - **Disposition:** adopt
 - `.claude/hooks/prompt-handle-pr-export.sh` — Re-export the PR of the branch a
   `/handle` prompt names, on **every** such prompt rather than a session's
