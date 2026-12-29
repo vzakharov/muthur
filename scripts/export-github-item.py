@@ -24,6 +24,10 @@ repository root. A review too large to read in one context opens that section on
 a warning, measured against the context budget's warning line
 (`$MUTHUR_CONTEXT_BUDGET_WARN`, or the hook's default).
 
+A PR whose body says `Follows up #<n>` works a review left on a merged PR, so
+that PR is exported beside it and its unanswered posts count in the same
+section (`scripts/gh_export/followed.py`).
+
 Exit status is non-zero when any attachment fails to download; the Markdown is
 still written, with the failed attachments still linked remotely.
 
@@ -45,7 +49,7 @@ from __future__ import annotations
 import shutil
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from gh_export.api import (
     GraphqlError,
@@ -54,13 +58,15 @@ from gh_export.api import (
     fetch_thread_resolution,
 )
 from gh_export.attachments import (
+    AttachmentDownloads,
     collect_attachment_urls,
     download_attachments,
     rewrite_attachment_refs,
 )
 from gh_export.cli import context_warn_line, parse_args
 from gh_export.authorship import split_agent_footer
-from gh_export.awaiting import ExportSize, awaiting_section
+from gh_export.awaiting import ExportSize, awaiting_rows, awaiting_section, followed_rows
+from gh_export.followed import followed_prs
 from gh_export.index import indexed_section
 from gh_export.markdown import comments_parts, header_section
 from gh_export.previous import previous_export
@@ -85,9 +91,26 @@ def _clear_sibling_bodies(out_dir: Path) -> None:
         comments.unlink()
 
 
-def main() -> None:
-    number, repo, include_resolved = parse_args(sys.argv)
-    token = gh_token()
+class Exported(NamedTuple):
+    number: int
+    md_path: Path
+    size: ExportSize
+    # The posts awaiting an answer on this item alone.
+    awaiting: list[str]
+    downloads: AttachmentDownloads
+
+
+def export(
+    number: int,
+    repo: str,
+    token: str,
+    include_resolved: bool,
+    followed_by: dict[str, Any] | None = None,
+) -> list[Exported]:
+    """Write the item's export, and that of every PR it follows up; its own
+    comes first. `followed_by` is the PR whose body named this one, on whose
+    branch this one's exports are committed; an issue named that way is not
+    exported."""
     base = f"repos/{repo}/issues/{number}"
 
     pr: dict[str, Any] | None = None
@@ -99,6 +122,8 @@ def main() -> None:
         # conversation comments and timeline.
         item = api_get(base, token)
         is_pr = item.get("pull_request") is not None
+        if followed_by and not is_pr:
+            return []
         comments = api_paginated(f"{base}/comments", token)
         timeline = api_paginated(f"{base}/timeline", token)
 
@@ -166,51 +191,61 @@ def main() -> None:
         parts.append(indexed_section(thread_items))
     parts.append(timeline_section(timeline, noun))
 
+    size = ExportSize.of("\n".join(parts))
+    awaiting: list[str] = []
+    followed: dict[int, Exported] = {}
     # Rendered last and placed under the header: the verdict measures the export
-    # around it.
+    # around it, and takes in those of the PRs this one follows up.
     if pr:
+        for earlier in followed_prs(item.get("body"), number):
+            for one in export(earlier, repo, token, include_resolved, pr):
+                followed[one.number] = one
         try:
-            previous = previous_export(md_path, pr, repo, token)
+            previous = previous_export(md_path, followed_by or pr, repo, token)
         except AllRoutesFailed as exc:
             die(
                 f"Reading #{number}'s last committed export failed on every route:\n"
                 f"{format_route_statuses_and_bodies(exc.failures)}"
             )
-        parts.insert(
-            1,
-            awaiting_section(
-                comments,
-                reviews,
-                review_comments,
-                resolved_by_comment_id,
-                include_resolved,
-                previous,
-                ExportSize.of("\n".join(parts)),
-                context_warn_line(),
-            ),
+        awaiting = awaiting_rows(
+            comments, reviews, review_comments, resolved_by_comment_id, include_resolved, previous
         )
+        rows, around = list(awaiting), size
+        for one in followed.values():
+            rows += followed_rows(one.number, one.awaiting)
+            around += one.size
+        parts.insert(1, awaiting_section(rows, previous, around, context_warn_line()))
 
     out_dir.mkdir(parents=True, exist_ok=True)
     _clear_sibling_bodies(out_dir)
     md_path.write_text("\n".join(parts), encoding="utf-8")
+    return [Exported(number, md_path, size, awaiting, downloads), *followed.values()]
 
-    print(f"Wrote {md_path}")
-    total = len(url_to_relative) + len(downloads.failures)
-    if total:
-        print(
-            f"Downloaded {len(url_to_relative)}/{total} attachment(s) "
-            f"under {attachments_dir}"
-        )
-    for url, reason in downloads.failures.items():
-        print(f"Failed to download {url}: {reason}", file=sys.stderr)
-    if downloads.failures:
+
+def main() -> None:
+    number, repo, include_resolved = parse_args(sys.argv)
+    failed: list[str] = []
+    for one in export(number, repo, gh_token(), include_resolved):
+        print(f"Wrote {one.md_path}")
+        downloaded, failures = one.downloads.url_to_relative, one.downloads.failures
+        total = len(downloaded) + len(failures)
+        if total:
+            print(
+                f"Downloaded {len(downloaded)}/{total} attachment(s) "
+                f"under {one.md_path.parent / 'attachments'}"
+            )
+        for url, reason in failures.items():
+            print(f"Failed to download {url}: {reason}", file=sys.stderr)
+        if failures:
+            failed.append(
+                f"{len(failures)} of {total} attachment(s) failed; "
+                f"{one.md_path} still links to them remotely."
+            )
+    if failed:
         # The prose is worth having without its images, so the export stays
         # written and the exit code carries the failure — the Markdown still
         # points at whatever did not download.
-        die(
-            f"{len(downloads.failures)} of {total} attachment(s) failed; "
-            f"{md_path} still links to them remotely."
-        )
+        die("\n".join(failed))
 
 
 if __name__ == "__main__":
