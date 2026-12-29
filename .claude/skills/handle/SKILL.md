@@ -42,7 +42,8 @@ standing as `/from-branch` (CLAUDE.md § "Plan mode & questions in web
 sessions"). That also makes the invocation itself the go-ahead a
 `*.draft.do-not-implement.md` plan is waiting for; `@.claude/skills/go/SKILL.md`
 Step 1 owns the flip. The one exception is Step 2's plan-review reading, where
-feedback on the draft plan suspends the go-ahead.
+feedback on the draft plan suspends the go-ahead. A PR that has merged is
+outside this section: its review is a new change, per Step 1.
 
 ## Step 1 — Attach
 
@@ -54,6 +55,11 @@ re-fetch it.
 Where the target defaulted to the branch you are on, that skill's "Target branch
 already checked out" case applies: only its Step 1 does anything, and the PR
 skim it performs is the part Step 2 needs.
+
+**A PR that has merged is not attached to.** When the target resolves to one, or
+to a branch with no PR that carries a `docs/pr/<n>/`, load
+`@.claude/skills/handle/after-merge.md` and follow it instead: it works the
+review on a branch of its own, and says which of the steps below still run.
 
 ## Step 2 — Read what the branch needs
 
@@ -93,7 +99,10 @@ Two lanes, and which runs is read off the branch:
   any other way, least of all from a page of the file, since a PR body and the
   comment bodies under it push every index past the first screen. Resolved
   threads are dropped from the export by default (`--include-resolved` brings
-  them back), so it never makes you skim a thread the reviewer closed.
+  them back), so it never makes you skim a thread the reviewer closed. Where the
+  PR's body says `Follows up #<k>`, the count takes in that merged PR's posts
+  and its export is written beside this one, reviewers answering where they were
+  answered.
 
   **Run the export every time, and never read an export you did not just take.**
   The export is a snapshot of something that moves: `docs/pr/<n>/pr.md` sitting
@@ -107,7 +116,7 @@ Two lanes, and which runs is read off the branch:
   **Then commit the export, before working the lane:**
 
   ```bash
-  git add docs/pr/<n> && git commit -m "docs: #<n> refresh the PR export"
+  git add docs/pr && git commit -m "docs: #<n> refresh the PR export"
   ```
 
   The commit is what makes the next re-export a `git diff` rather than a guess,
@@ -209,4 +218,4 @@ anyone who looks at it. Absent the flag, the turn ends on the lane's own report
 - Finalize unasked, or merge anything — the base branch into this one included,
   however the PR's merge state reads, and the PR itself however the invocation
   was worded.
-- Open a plan cycle.
+- Open a plan cycle, except as `/task` calls for one over a merged PR's review.

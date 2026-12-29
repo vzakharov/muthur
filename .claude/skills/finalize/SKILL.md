@@ -29,7 +29,9 @@ needs work again after it was finalized. It runs
 you to squash-merge the PR yourself at step 8, but only if the run gives you no
 reason not to. An operator's ask to merge reaches it through
 `@.claude/skills/merge/SKILL.md`. Load `@.claude/skills/finalize/merge.md`
-before anything else: the step-8 gate is its.
+before anything else: the step-8 gate is its. **`then handle`** after it,
+`/merge`'s mode for landing ahead of the review, changes that gate and what
+follows the merge, and nothing in the steps below.
 
 **Pre-check**:
 

@@ -132,9 +132,9 @@ closed/merged/superseded. Run
 then for each hit skim its body, commits, and reviews
 (`gh pr view <NNN> -R <owner>/<repo> --json body,commits,reviews,comments,mergeable,mergeStateStatus,isDraft,state`).
 This grounds the rest of the session in the branch's actual history — reviewer
-feedback still to address, a merged PR meaning follow-up must restart from the
-trunk (see the system prompt's merged-PR rule), or a draft that `/finalize` will
-later land.
+feedback still to address, a merged PR whose follow-up starts on a new branch
+off its base (`@.claude/skills/handle/after-merge.md`), or a draft that
+`/finalize` will later land.
 
 **`mergeable` and `mergeStateStatus` are fetched as context, not as a work
 item.** They belong in the attach report, and they are the input

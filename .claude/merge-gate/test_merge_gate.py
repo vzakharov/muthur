@@ -244,6 +244,21 @@ class Declines(GateCase):
         self.github.listed[f"issues/{NUMBER}/comments"].append(human)
         self.assert_declines()
 
+    def test_feedback_the_attestation_came_after(self) -> None:
+        human = comment("Wait, what about the edge case?", at="2026-10-28T09:00:00Z")
+        self.github.listed[f"issues/{NUMBER}/comments"].insert(0, human)
+        self.assert_declines()
+
+    def test_feedback_on_the_pr_this_one_follows_up(self) -> None:
+        self.github.routes[f"pulls/{NUMBER}"]["body"] = "Follows up #5\n\n## Summary\n"
+        self.github.routes["pulls/5"] = {"body": "## Summary\n"}
+        for path in ("issues/5/comments", "pulls/5/reviews", "pulls/5/comments"):
+            self.github.listed[path] = []
+        self.github.listed["issues/5/comments"] = [comment("Not convinced.")]
+        self.assert_declines()
+        self.github.listed["issues/5/comments"].append(comment("Done in abc." + FOOTER, at="2026-10-28T11:00:00Z"))
+        self.assertIsNotNone(self.prompt())
+
     def test_a_squash_record_that_does_not_read_back(self) -> None:
         for bodies in (
             (attestation_body(),),

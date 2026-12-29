@@ -193,6 +193,12 @@ A session that still has the number in front of it should use it — that is the
 cheapest read there is. Both rungs are written against the branch because that
 is what a session resumed after a handoff or a compaction boundary still has.
 
+**A PR that follows up a merged one opens its body with `Follows up #<n>`**, on
+a line of its own above the Summary, `<n>` being the merged PR whose review it
+works: the one whose `docs/pr/<n>/` the branch carries, or the one the body
+being refreshed already names. `scripts/gh_export/followed.py` reads the line,
+and without it a reviewer's answer on the merged PR's threads goes unseen.
+
 Append the session attribution line: `https://claude.ai/code/session_<id>` (the
 actual session id from the system prompt).
 

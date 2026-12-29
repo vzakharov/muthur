@@ -27,7 +27,8 @@ through `/merge`.
 ## Step 8 — the gate
 
 **`.claude/merge-gate/` mirrors this section and § "Merging" in code**, merging
-a bare `/merge` before it reaches an agent, so a change here is a change there.
+a bare `/merge` before it reaches an agent, so a change here is a change there —
+§ "Under `then handle`" aside, a `/merge then handle` not being bare.
 
 One predicate governs, and the list below only spells out how it fails: **merge
 only when the run's whole effect on the branch was step 3's sweep, the staged
@@ -72,12 +73,14 @@ like any other change you authored.
 - **Step 6** — `/check-merge` returned anything but `contained`. An advanced
   base makes everything verified stale and its deliberation is a judgment; a
   merged or closed PR leaves nothing to merge.
-- **Anywhere** — the two-shot rule engaged; the PR carries feedback nobody
-  answered — a fresh `python3 scripts/export-github-item.py <n>` whose
-  `## Awaiting an answer` count is not `none` (`rm -rf` the `docs/pr/<n>/` it
-  writes, the sweep having run), that heading being
-  `@.claude/skills/handle/SKILL.md` Step 2's tail test already run, and what
-  keeps a merge from burying an open thread; or you reached a point where you
+- **Unanswered feedback** — a fresh `python3 scripts/export-github-item.py <n>`
+  whose `## Awaiting an answer` count is not `none` (`rm -rf` the `docs/pr/` it
+  writes, the sweep having run). That heading is
+  `@.claude/skills/handle/SKILL.md` Step 2's test already run, over the PR and
+  any merged one it follows up, and it is what keeps a merge from burying an
+  open thread. For a run carrying `then handle`, § "Under `then handle`" below
+  replaces this entry, whatever the count.
+- **Anywhere** — the two-shot rule engaged, or you reached a point where you
   would otherwise have asked the operator something.
 - **Under `no vet`** — the mode is the operator's call and does not stand the
   merge down, but its stated precondition is yours to check: if any check in the
@@ -89,6 +92,35 @@ exhaustive** — a procedure that grows a step grows a way for a run to be
 eventful. So the predicate, not the list, is the verdict: **if the run made you
 decide anything the passes above don't cover, stand down.** Deciding it well is
 not the same as the operator having decided it.
+
+### Under `then handle`
+
+**The operator has put the review after the merge, so its size is no reason to
+stand down, but one post in it can be.** Most comments lose nothing by waiting
+for a follow-up. The rare one says that landing is itself the mistake, and
+trying the deliverable does not show that. So open every post the count lists
+before merging, and stand down on one that:
+
+- **asks for the merge to wait**, in any words. Another reviewer's
+  `CHANGES_REQUESTED` asks for it too, until that reviewer approves or it is
+  dismissed. The count leaves out one with no body or already answered, so read
+  it off the export's timeline;
+- **names harm a follow-up would arrive too late for** — data lost or exposed, a
+  migration or a release step that cannot be taken back, a base that stops
+  building for everyone else — unless the diff shows the post is wrong. When you
+  cannot tell, it stands the merge down.
+
+Everything else waits, however right and however large: a bug the try-out
+missed, a design objection, a rewrite. The stand-down quotes the post, and what
+clears it is the operator's word to merge over that post, or `/handle` on the
+open PR.
+
+**Fix and answer nothing before the merge.** A commit leaves the head
+unattested, and a reply has no work to point at yet.
+
+A count that opens on `Large review` gets the reading round of
+`@.claude/skills/handle/large-review.md`, its readers also asked for the two
+kinds of post above. Keep the digests: the follow-up starts from them.
 
 ## Merging
 
@@ -125,7 +157,9 @@ un-mergeable head — is GitHub's answer and gets reported as a stand-down, not
 routed around. Report the commit the squash landed on `<base>`, then end the
 turn: the PR is no longer a place to do work. Before ending it, `TaskStop` a
 running cache keepalive watcher (`.claude/keepalive/`) — a landed PR's session
-has no cache worth keeping warm.
+has no cache worth keeping warm. **Under `then handle` neither happens**: the
+turn goes on per `@.claude/skills/merge/SKILL.md` § "Then handle", and the
+watcher keeps warm the context the review is worked from.
 
 ## Standing down
 

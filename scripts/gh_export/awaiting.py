@@ -19,6 +19,10 @@ post follows it, so a session that read a review and lost its context before
 answering still meets it. With no committed export, that second clause is the
 whole test.
 
+The loop's sticky comments are on neither side of the novelty test, attribution
+footer or not: they ask nothing, and they answer nobody — `/finalize` posts one,
+its attestation, right before the merge gate reads this verdict.
+
 A review too large for one context to read through opens the verdict on a
 warning, the verdict being what `/handle`'s hook hands the agent before it
 reads a line.
@@ -27,7 +31,8 @@ reads a line.
 from __future__ import annotations
 
 import re
-from typing import Any, NamedTuple
+from dataclasses import dataclass
+from typing import Any
 
 from gh_export.authorship import attribution, split_agent_footer
 from gh_export.markdown import comment_summary
@@ -46,13 +51,18 @@ HEADING = "## Awaiting an answer"
 # comment and review body — their identities.
 _POST_ID = re.compile(r"#((?:issuecomment|pullrequestreview)-\d+)")
 
+# What each comment `scripts/pr-comment.sh` keeps leads with; the script is the
+# markers' home, and `scripts/test_sticky_comment_nudge.py` keeps the two equal.
+STICKY_MARKERS = ("Proposed squash", "<!-- finalize-attestation", "<!-- review-board")
+
 # A review is large when one read of its export takes more than this share of
 # the context budget's warning line.
 LARGE_SHARE_OF_WARN_LINE = 1 / 5
 CHARS_PER_TOKEN = 4
 
 
-class ExportSize(NamedTuple):
+@dataclass(frozen=True)
+class ExportSize:
     lines: int
     chars: int
 
@@ -60,25 +70,18 @@ class ExportSize(NamedTuple):
     def of(cls, text: str) -> ExportSize:
         return cls(text.count("\n") + 1, len(text))
 
+    def __add__(self, other: ExportSize) -> ExportSize:
+        return ExportSize(self.lines + other.lines, self.chars + other.chars)
+
 
 def awaiting_section(
-    comments: list[dict[str, Any]],
-    reviews: list[dict[str, Any]],
-    review_comments: list[dict[str, Any]],
-    resolved_by_comment_id: dict[int, bool],
-    include_resolved: bool,
-    previous: PreviousExport | None,
-    rest: ExportSize,
-    warn_line: int,
+    rows: list[str], previous: PreviousExport | None, rest: ExportSize, warn_line: int
 ) -> str:
     """The section, its heading carrying the count so a zero reads as a verdict
     rather than an absence. Every row links to the body it names.
 
-    `rest` measures the export outside this section; `warn_line` is the context
-    budget's, in tokens."""
-    rows = awaiting_rows(
-        comments, reviews, review_comments, resolved_by_comment_id, include_resolved, previous
-    )
+    `rest` measures what the rows link into, this section aside; `warn_line` is
+    the context budget's, in tokens."""
     against = (
         f"the export committed at {previous.commit}"
         if previous
@@ -88,13 +91,13 @@ def awaiting_section(
         "_Unresolved threads whose newest post is a human's, and human reviews "
         "and comments that are new since the last export or that no agent post "
         f"has followed ({against}). "
-        "Resolved threads never count; an `(agent)` tail is a reply already given._"
+        "Resolved threads never count; an `(agent)` tail is a reply already given. "
+        "A row opening on a number is from the merged PR this one follows up._"
     )
     listing = [*rows, ""] if rows else []
     heading = [f"{HEADING}: {len(rows) or 'none'}", ""]
     body = [rule, "", *listing, "---", ""]
-    own = ExportSize.of("\n".join([*heading, *body]))
-    size = ExportSize(rest.lines + own.lines, rest.chars + own.chars)
+    size = rest + ExportSize.of("\n".join([*heading, *body]))
     return "\n".join([*heading, *_large_review_warning(len(rows), size, warn_line), *body])
 
 
@@ -135,9 +138,19 @@ def awaiting_rows(
             )
     for number, comment in enumerate(comments, start=1):
         key = f"issuecomment-{comment.get('id')}"
-        if not _by_agent(comment) and awaits(key, comment.get("created_at")):
+        if not _sticky(comment) and not _by_agent(comment) and awaits(key, comment.get("created_at")):
             rows.append(f"{comment_summary(number, comment)} → [↓](#c{number:02d})")
     return rows
+
+
+def followed_rows(number: int, rows: list[str]) -> list[str]:
+    """The rows of merged PR `number` as the export of a PR following it up
+    lists them: opening on its number, linking into its own export."""
+    named = []
+    for row in rows:
+        text, _, anchor = row.removeprefix("- ").rpartition("(#")
+        named.append(f"- **#{number}** {text}(../{number}/pr.md#{anchor}")
+    return named
 
 
 def _large_review_warning(awaiting: int, size: ExportSize, warn_line: int) -> list[str]:
@@ -162,11 +175,12 @@ def _last_agent_post(
     reviews: list[dict[str, Any]],
     review_comments: list[dict[str, Any]],
 ) -> str:
-    """The newest stamp on anything the agent posted, `""` when it posted
-    nothing — every stamp being GitHub's ISO form, as `posted_at` relies on."""
+    """The newest stamp on anything the agent posted, sticky comments aside,
+    `""` when it posted nothing — every stamp being GitHub's ISO form, as
+    `posted_at` relies on."""
     posted = posted_at(reviews)
     stamps = [
-        *(c.get("created_at") or "" for c in comments if _by_agent(c)),
+        *(c.get("created_at") or "" for c in comments if _by_agent(c) and not _sticky(c)),
         *(r.get("submitted_at") or "" for r in reviews if _by_agent(r)),
         *(posted(c) for c in review_comments if _by_agent(c)),
     ]
@@ -176,3 +190,7 @@ def _last_agent_post(
 def _by_agent(post: dict[str, Any]) -> bool:
     by_agent, _ = split_agent_footer(post.get("body") or "")
     return by_agent
+
+
+def _sticky(post: dict[str, Any]) -> bool:
+    return (post.get("body") or "").startswith(STICKY_MARKERS)

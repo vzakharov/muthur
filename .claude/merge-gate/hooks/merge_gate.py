@@ -32,6 +32,7 @@ sys.path.append(str(ROOT / ".claude" / "costs"))
 import record
 from gh_export.api import api_get, api_paginated, fetch_thread_resolution, request
 from gh_export.awaiting import awaiting_rows
+from gh_export.followed import followed_prs
 from gh_export.previous import PreviousExport, previous_export
 from lib.filing import PREFIX
 from lib.github import AllRoutesFailed, detect_origin_repo, gh_token
@@ -135,6 +136,21 @@ def checks_pass(github: GitHub, head: str, ci_runs: bool) -> bool:
     )
 
 
+def unanswered(github: GitHub, number: int, pr: Dict[str, Any], comments: List[Dict[str, Any]]) -> bool:
+    """Feedback awaits an answer on the PR or on one it follows up. A number it
+    names that is no PR raises, which declines."""
+    reviews = github.pages(f"pulls/{number}/reviews")
+    review_comments = github.pages(f"pulls/{number}/comments")
+    resolved = github.resolution(number)
+    previous = github.previous(number, pr)
+    if awaiting_rows(comments, reviews, review_comments, resolved, False, previous):
+        return True
+    return any(
+        unanswered(github, earlier, github.get(f"pulls/{earlier}"), github.pages(f"issues/{earlier}/comments"))
+        for earlier in followed_prs(pr.get("body"), number)
+    )
+
+
 def attempt(github: GitHub, branch: str, scratch: Path) -> Optional[Merged]:
     """The merge, when `merge.md` § "Step 8 — the gate" holds by every fact
     GitHub has; None at the first that fails. Cheapest checks first."""
@@ -159,11 +175,7 @@ def attempt(github: GitHub, branch: str, scratch: Path) -> Optional[Merged]:
         return None
     if not checks_pass(github, head, attested.ci_runs):
         return None
-    reviews = github.pages(f"pulls/{number}/reviews")
-    review_comments = github.pages(f"pulls/{number}/comments")
-    resolved = github.resolution(number)
-    previous = github.previous(number, pr)
-    if awaiting_rows(comments, reviews, review_comments, resolved, False, previous):
+    if unanswered(github, number, pr, comments):
         return None
     squash = record.squash(bodies, pr["title"], number)
     if squash is None or not github.merge(number, squash, head, scratch / f"{number}.body"):

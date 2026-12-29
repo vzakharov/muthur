@@ -228,7 +228,8 @@ prose. `@.claude/skills/plan/SKILL.md` owns both.
   or reopening a plan cycle. A `/from-branch` or `/handle` launch is routed from
   the start: it re-points the session at work begun elsewhere, so do not open a
   plan cycle for it (unless the operator's follow-up explicitly asks you to plan
-  a fresh piece of work).
+  a fresh piece of work, or the PR has merged, its review then being a new
+  `/task`).
 - Outside web/remote sessions (local CLI), native plan mode and
   `AskUserQuestion` work fine — use them normally.
 

@@ -15,7 +15,7 @@ import unittest
 from contextlib import redirect_stderr
 from unittest import mock
 
-from gh_export.awaiting import ExportSize, awaiting_section
+from gh_export.awaiting import STICKY_MARKERS, ExportSize, awaiting_rows, awaiting_section
 from gh_export.cli import DEFAULT_WARN_LINE, WARN_LINE_VARIABLE, context_warn_line
 from gh_export.previous import PreviousExport
 
@@ -68,16 +68,10 @@ def section(
     rest=SMALL,
     warn_line=200_000,
 ) -> str:
-    return awaiting_section(
-        list(comments),
-        list(reviews),
-        list(review_comments),
-        resolved or {},
-        include_resolved=False,
-        previous=previous,
-        rest=rest,
-        warn_line=warn_line,
+    rows = awaiting_rows(
+        list(comments), list(reviews), list(review_comments), resolved or {}, False, previous
     )
+    return awaiting_section(rows, previous, rest, warn_line)
 
 
 class Threads(unittest.TestCase):
@@ -185,9 +179,19 @@ class Novelty(unittest.TestCase):
         )
         self.assertIn("## Awaiting an answer: none", out)
 
-    def test_the_agents_own_sticky_comments_never_count(self) -> None:
-        out = section(comments=[comment(1, "Proposed squash" + FOOTER, "2026-10-06T09:00:00Z")])
-        self.assertIn("## Awaiting an answer: none", out)
+    def test_a_sticky_comment_asks_nothing_and_answers_nothing(self) -> None:
+        # `/finalize` posts its attestation just before the merge gate asks, and
+        # the review board's link goes out without a footer.
+        for marker in STICKY_MARKERS:
+            for footer in (FOOTER, ""):
+                with self.subTest(marker=marker, footer=footer):
+                    sticky = comment(2, f"{marker} …{footer}", "2026-10-06T12:00:00Z")
+                    self.assertIn("## Awaiting an answer: none", section(comments=[sticky]))
+                    out = section(
+                        reviews=[review(8, "rename Y", "2026-10-06T10:05:00Z")],
+                        comments=[comment(1, "and Z", "2026-10-06T10:05:00Z"), sticky],
+                    )
+                    self.assertIn("## Awaiting an answer: 2", out)
 
     def test_an_unseen_review_body_counts(self) -> None:
         out = section(
