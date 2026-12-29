@@ -48,14 +48,16 @@ to matter for the merge itself, and the checkpoint review's rare
   agent post as an answer, and `/finalize` posts its attestation right before
   the gate, so a review body or plain comment left before it reads as answered.
   This is a live bug in today's gate and the bare-`/merge` hook too. The loop's
-  sticky comments stop counting as answers.
+  sticky comments (attestation, squash proposal, review board) now count on
+  neither side: not as an answer, and not as a post awaiting one, since the
+  board's carries no agent footer and would otherwise read as a person's.
 - **Second round on the old threads.** The replies go to the merged PR's
   threads, so a reviewer who disagrees answers there, while `/handle` on the
   follow-up exports only the follow-up PR and reports "none". The follow-up's
   body carries `Follows up #<n>`; the exporter and the merge gate read it and
   count that PR's threads too.
-- **The merged PR's "seen" record** is looked up on the merged head, where it
-  never is. It is read off the checked-out branch for a merged PR.
+- **The merged PR's "seen" record** is committed to the follow-up, not to the
+  merged head, so a followed PR's record is read off the follow-up's head.
 - **Checkpoint review `relay` before the merge** carries the whole command to
   the successor. **`fixed-relay`, or the context budget's notice, after it**
   relays from the follow-up branch, since a summary committed on a landed branch
@@ -77,9 +79,9 @@ to matter for the merge itself, and the checkpoint review's rare
    its pointers in `handle/SKILL.md`; `from-branch` and `plan` § "Scope" and
    CLAUDE.md's no-plan-cycle clause (staged) name the exception.
 4. `.claude/skills/pr/SKILL.md` Step 4 — the `Follows up #<n>` line.
-5. `scripts/gh_export/awaiting.py`, `previous.py`,
-   `scripts/export-github-item.py` — sticky comments, the merged PR's record,
-   followed PRs.
+5. `scripts/gh_export/awaiting.py`, `followed.py` (new),
+   `scripts/export-github-item.py` — sticky comments, followed PRs and their
+   record.
 6. `.claude/merge-gate/hooks/merge_gate.py` — the same followed-PR test.
 7. Tests for 5 and 6; catalog entries.
 
