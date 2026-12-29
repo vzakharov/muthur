@@ -218,4 +218,4 @@ anyone who looks at it. Absent the flag, the turn ends on the lane's own report
 - Finalize unasked, or merge anything — the base branch into this one included,
   however the PR's merge state reads, and the PR itself however the invocation
   was worded.
-- Open a plan cycle.
+- Open a plan cycle, except as `/task` calls for one over a merged PR's review.

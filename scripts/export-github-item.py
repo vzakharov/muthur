@@ -108,8 +108,8 @@ def export(
     followed_by: dict[str, Any] | None = None,
 ) -> list[Exported]:
     """Write the item's export, and that of every PR it follows up; its own
-    comes first. `followed_by` is the PR whose body named this one, on whose
-    branch this one's exports are committed; an issue named that way is not
+    comes first. `followed_by` is the PR the walk started from, on whose branch
+    every export is committed; an issue named that way is not
     exported."""
     base = f"repos/{repo}/issues/{number}"
 
@@ -198,7 +198,7 @@ def export(
     # around it, and takes in those of the PRs this one follows up.
     if pr:
         for earlier in followed_prs(item.get("body"), number):
-            for one in export(earlier, repo, token, include_resolved, pr):
+            for one in export(earlier, repo, token, include_resolved, followed_by or pr):
                 followed[one.number] = one
         try:
             previous = previous_export(md_path, followed_by or pr, repo, token)

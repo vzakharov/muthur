@@ -113,6 +113,7 @@ class Export(unittest.TestCase):
         exporter.export(30, "owner/repo", "token", False)
         self.assertIn("(../12/pr.md#c01)", self.verdict(30))
         self.assertIn("## Awaiting an answer: 1", self.verdict(30))
+        self.assertEqual({head for _, head in self.records}, {30})
 
     def test_a_named_issue_is_not_exported(self) -> None:
         self.items = {20: item(20, "Follows up #12"), 12: item(12, "An issue.", is_pr=False)}

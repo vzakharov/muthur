@@ -10,8 +10,8 @@ reviewers are answered.
 
 1. **Export the merged PR** with `python3 scripts/export-github-item.py <n>`,
    fresh even when the merge gate just took one. With `none` awaiting and no
-   extra guidance, `rm -rf docs/pr/<n>`, say that nothing awaits an answer and
-   that `/handle #<n>` works a review that arrives later, and stop: no branch.
+   extra guidance, `rm -rf docs/pr`, say that nothing awaits an answer and that
+   `/handle #<n>` works a review that arrives later, and stop: no branch.
 2. **An open follow-up is the target**, never a second one beside it. The
    export's timeline cross-references an open PR whose body says
    `Follows up #<n>`. Attach to that and go on from `/handle` Step 2, whose
