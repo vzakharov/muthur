@@ -2,7 +2,8 @@
 """Drives `.claude/hooks/sticky-comment-nudge.py` as the harness does — a
 payload on stdin — and reads what it prints. What it protects is which writes
 count as a hand-built write of a sticky PR comment, the refuse-once-then-allow
-contract, and the hook's markers staying those of `scripts/pr-comment.sh`.
+contract, and the hook's markers and the PR export's staying those of
+`scripts/pr-comment.sh`.
 
 `gh` is a stub first on `PATH`, answering the fetch of an edited comment from a
 file and logging every call, so the fetch is tested at its boundary.
@@ -23,6 +24,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Optional
+
+from gh_export.awaiting import STICKY_MARKERS
 
 REPO = Path(__file__).resolve().parent.parent
 HOOK = REPO / ".claude" / "hooks" / "sticky-comment-nudge.py"
@@ -302,6 +305,7 @@ class TheMarkers(unittest.TestCase):
         sys.path.insert(0, str(HOOK.parent))
         spec.loader.exec_module(hook)
         self.assertEqual(hook.MARKERS, dict(arms))
+        self.assertEqual(set(STICKY_MARKERS), set(dict(arms).values()))
         self.assertEqual(set(hook.WHAT), set(hook.MARKERS))
 
 

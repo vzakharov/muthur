@@ -52,7 +52,7 @@ HEADING = "## Awaiting an answer"
 _POST_ID = re.compile(r"#((?:issuecomment|pullrequestreview)-\d+)")
 
 # What each comment `scripts/pr-comment.sh` keeps leads with; the script is the
-# markers' home, and `scripts/test_export_awaiting.py` keeps the two equal.
+# markers' home, and `scripts/test_sticky_comment_nudge.py` keeps the two equal.
 STICKY_MARKERS = ("Proposed squash", "<!-- finalize-attestation", "<!-- review-board")
 
 # A review is large when one read of its export takes more than this share of
