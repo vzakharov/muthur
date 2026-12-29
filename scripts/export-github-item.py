@@ -197,11 +197,12 @@ def export(
     # Rendered last and placed under the header: the verdict measures the export
     # around it, and takes in those of the PRs this one follows up.
     if pr:
+        walk_start = followed_by or pr
         for earlier in followed_prs(item.get("body"), number):
-            for one in export(earlier, repo, token, include_resolved, followed_by or pr):
+            for one in export(earlier, repo, token, include_resolved, walk_start):
                 followed[one.number] = one
         try:
-            previous = previous_export(md_path, followed_by or pr, repo, token)
+            previous = previous_export(md_path, walk_start, repo, token)
         except AllRoutesFailed as exc:
             die(
                 f"Reading #{number}'s last committed export failed on every route:\n"
