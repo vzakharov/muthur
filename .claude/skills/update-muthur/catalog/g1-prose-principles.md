@@ -59,6 +59,10 @@ there is no condition under which it fails to apply.
   word.
   - **Pulls in:** `/tend-prose` (this group)
   - **Disposition:** adopt
+- `/justasking` — Mark a question as asking for no change: the agent answers it,
+  and edits, commits, posts and stops nothing on its account. A message saying
+  "just asking" calls it up too.
+  - **Disposition:** adopt
 - `scripts/check-skill-catalog.sh` — Assert that no skill `@`-reference dangles.
   Downstream, that first assertion is the whole value: it is how you find out a
   subset copy was incomplete.

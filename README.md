@@ -34,7 +34,7 @@ you need:
   forward (ships as a stub; hydrating it is filling in the watermark and writing
   down what you took differently), `/spinoff` pushes a new sibling repo out.
 - **G1** — prose & principles: `CLAUDE.md`, `.claude/rules/`, `/dry`,
-  `/tend-prose`, `/polish`, `.claude/voice/`, `/plainly`.
+  `/tend-prose`, `/polish`, `.claude/voice/`, `/plainly`, `/justasking`.
 - **G2** — the PR loop: `/plan`, `/go`, `/pr`, `/finalize` and the mechanical
   pieces they compose.
 - **G3** — issue & backlog: `/take-issue`, `/propose-issue`,
